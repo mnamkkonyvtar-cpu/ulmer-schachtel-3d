@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+ <title>18. század – 3D HD + GLB/HDRI Ulmer Schachtel: Ulmtól Mohácsig</title>
+ <link rel="manifest" href="./manifest.json">
+ <meta name="theme-color" content="#0c1824">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <link rel="icon" type="image/png" href="./icon-512.png">
+ <link rel="apple-touch-icon" href="./icon-512.png">
+ <style>
+ * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+ html, body { width: 100%; height: 100%; background: #0c1824; color: #f8fafc; font-family: 'Segoe UI', Arial, sans-serif; overflow: hidden; }
+
+ /* BEÁLLÍTÓ KÉPERNYŐ */
+ #setupScreen {
+ position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+ padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+ background: linear-gradient(180deg, #0b1927 0%, #173046 100%);
+ z-index: 50;
+ }
+ .card {
+ width: 100%; max-width: 780px; background: rgba(13, 25, 38, 0.92);
+ border: 1px solid rgba(186, 230, 253, 0.22); border-radius: 14px; padding: 14px;
+ box-shadow: 0 8px 24px rgba(0,0,0,0.38);
+ }
+ h1 { font-size: 20px; color: #fde68a; text-align: center; }
+ .subtitle { font-size: 12px; color: #bae6fd; text-align: center; margin-top: 3px; }
+ h2 { font-size: 15px; color: #7dd3fc; margin-bottom: 8px; }
+
+ .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+ .btn {
+ background: #274059; color: #f8fafc; border: 1px solid rgba(255,255,255,0.22);
+ border-radius: 9px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+ cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+ }
+ .btn:active { transform: scale(0.96); }
+ .btn-blue { background: #0284c7; border-color: #7dd3fc; }
+ .btn-amber { background: #b45309; border-color: #fcd34d; }
+ .btn-purple { background: #6d28d9; border-color: #c4b5fd; }
+ .btn-red { background: #991b1b; border-color: #fca5a5; padding: 6px 10px; font-size: 12px; }
+ .btn-green {
+ width: 100%; max-width: 780px; justify-content: center; padding: 14px;
+ font-size: 17px; background: linear-gradient(180deg, #16a34a, #15803d);
+ border: 2px solid #86efac; border-radius: 12px; color: #fff; font-weight: 800;
+ box-shadow: 0 8px 22px rgba(22, 163, 74, 0.35); margin-bottom: 18px;
+ }
+ input[type="file"] { display: none; }
+ select.sel {
+ background: #172b3e; color: #f8fafc; border: 1px solid #38bdf8;
+ border-radius: 9px; padding: 8px 10px; font-size: 13px; font-weight: 600;
+ }
+
+ .preview-wrap {
+ width: 100%; display: flex; justify-content: center; background: #081522;
+ border-radius: 10px; border: 2px solid #38bdf8; overflow: hidden; touch-action: none;
+ }
+ #trackPreview { display: block; max-width: 100%; max-height: 44vh; cursor: crosshair; touch-action: none; }
+ .hint { font-size: 12px; color: #cbd5e1; margin-top: 7px; line-height: 1.48; }
+
+ .racer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+ .racer-card {
+ background: #172b3e; border: 2px solid #334e68; border-radius: 10px; padding: 8px 6px;
+ display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;
+ }
+ .racer-card.selected { border-color: #4ade80; background: #14532d; box-shadow: 0 0 12px rgba(74,222,128,0.4); }
+ .racer-card img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; }
+ .racer-name { font-size: 11px; text-align: center; color: #e2e8f0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .racer-tag { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: #334e68; color: #cbd5e1; }
+ .racer-card.selected .racer-tag { background: #4ade80; color: #052e16; }
+
+ .glb-box {
+ background: rgba(8, 20, 34, 0.78); border: 1px solid rgba(167, 139, 250, 0.35);
+ border-radius: 10px; padding: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px;
+ }
+ .glb-status { font-size: 12px; color: #a7f3d0; font-weight: 600; }
+ .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; align-items: center; }
+ .ctrl-item { font-size: 12px; color: #e2e8f0; display: flex; flex-direction: column; gap: 3px; }
+ .ctrl-item input[type="range"] { width: 100%; accent-color: #38bdf8; }
+ .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+ .badge {
+ background: #1e3a5f; border: 1px solid #7dd3fc; color: #e0f2fe;
+ border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+ display: inline-flex; align-items: center; gap: 6px;
+ }
+ .badge button { background: none; border: none; color: #fca5a5; font-weight: 900; cursor: pointer; font-size: 13px; }
+
+ /* 3D VERSENY KÉPERNYŐ */
+ #raceScreen { position: fixed; inset: 0; display: none; background: #0c1b2a; touch-action: none; }
+ #threeWrap { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+ .hud-left {
+ position: fixed; top: 10px; left: 10px; z-index: 10; pointer-events: none;
+ background: rgba(10, 20, 32, 0.82); backdrop-filter: blur(5px);
+ border: 1px solid rgba(186, 230, 253, 0.25);
+ border-radius: 10px; padding: 8px 11px; font-size: 12px; min-width: 175px; max-width: 245px;
+ }
+ .hud-big { font-size: 18px; font-weight: 800; color: #fde68a; display: flex; gap: 8px; align-items: baseline; }
+ .hud-big span.prog { color: #7dd3fc; font-size: 13px; }
+ #hudRegion { font-size: 10px; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+ #hudCity { font-size: 12px; color: #86efac; font-weight: 700; margin-top: 1px; }
+ .boost-bar { width: 100%; height: 6px; background: #081522; border-radius: 99px; overflow: hidden; margin-top: 5px; border: 1px solid #334e68; }
+ #boostFill { width: 100%; height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd); }
+ #hudRanks { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+ .rk-row { display: flex; align-items: center; gap: 5px; }
+ .rk-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+ .rk-me { color: #4ade80; font-weight: 800; }
+
+ .hud-right { position: fixed; top: 10px; right: 10px; z-index: 15; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+ .hbtn-row { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+ .hbtn {
+ background: rgba(10, 20, 32, 0.86); color: #fff; border: 1px solid rgba(186, 230, 253, 0.28);
+ border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+ }
+ .hbtn.on { background: #d97706; color: #fff; border-color: #fde68a; }
+
+ #minimap {
+ width: 156px; height: 98px; background: rgba(10, 20, 32, 0.84);
+ border: 1px solid rgba(186, 230, 253, 0.3); border-radius: 9px; pointer-events: none;
+ }
+
+ #countdown {
+ position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%);
+ z-index: 25; font-size: 68px; font-weight: 900; color: #fde68a;
+ text-shadow: 0 6px 24px rgba(0,0,0,0.85); pointer-events: none; display: none; text-align: center;
+ }
+
+ #toast {
+ position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+ z-index: 26; background: rgba(10, 20, 32, 0.94); border: 1px solid #fde68a;
+ color: #fef3c7; padding: 8px 16px; border-radius: 99px; font-size: 13px;
+ font-weight: 700; display: none; pointer-events: none; text-align: center;
+ box-shadow: 0 6px 20px rgba(0,0,0,0.45); max-width: 88vw;
+ }
+
+ .steer { position: fixed; bottom: 16px; left: 14px; z-index: 20; display: flex; gap: 12px; }
+ .sbtn {
+ width: 68px; height: 68px; border-radius: 50%;
+ background: rgba(10, 20, 32, 0.84); border: 2px solid rgba(186, 230, 253, 0.38);
+ color: #fff; font-size: 26px; font-weight: bold;
+ }
+ .pedals { position: fixed; bottom: 14px; right: 14px; z-index: 20; display: flex; align-items: flex-end; gap: 8px; }
+ .pbtn {
+ border-radius: 11px; border: 2px solid rgba(255,255,255,0.32);
+ color: #fff; font-weight: 800; font-size: 11px; background: rgba(10, 20, 32, 0.86);
+ }
+ .p-bst { width: 54px; height: 60px; border-color: #38bdf8; color: #7dd3fc; }
+ .p-brk { width: 58px; height: 78px; border-color: #fb923c; color: #fdba74; }
+ .p-gas { width: 62px; height: 104px; border-color: #4ade80; color: #86efac; }
+ .act { background: #d97706 !important; color: #fff !important; transform: scale(0.93); }
+
+ #finishModal {
+ position: fixed; inset: 0; z-index: 40; background: rgba(6, 15, 26, 0.84);
+ display: none; align-items: center; justify-content: center; padding: 16px;
+ }
+ .finish-box {
+ width: 100%; max-width: 440px; background: #0f1f30; border: 2px solid #fde68a;
+ border-radius: 16px; padding: 18px; text-align: center;
+ }
+ .finish-box h2 { font-size: 19px; color: #fde68a; margin-bottom: 12px; }
+ #podiumList { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; text-align: left; }
+ .pod-row {
+ display: flex; align-items: center; gap: 10px; background: #193148;
+ padding: 7px 10px; border-radius: 10px; border: 1px solid #335577;
+ }
+ .pod-row.me { border-color: #4ade80; background: #14532d; }
+ .pod-row img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+ .pod-pos { font-size: 16px; font-weight: 900; width: 28px; color: #fde68a; }
+ .pod-time { margin-left: auto; font-family: monospace; font-size: 12px; color: #cbd5e1; }
+
+ #err {
+ position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+ z-index: 99; background: #7f1d1d; color: #fff; padding: 16px;
+ border-radius: 12px; border: 2px solid #fca5a5; display: none; max-width: 90vw; font-size: 13px;
+ }
+
+ @media (max-width: 620px) {
+ .sbtn { width: 60px; height: 60px; font-size: 22px; }
+ .p-gas { width: 54px; height: 94px; }
+ .p-brk { width: 52px; height: 70px; }
+ .p-bst { width: 48px; height: 54px; }
+ #hudRanks { display: none; }
+ #minimap { width: 118px; height: 74px; }
+ }
+ </style>
+
+ <!-- Three.js r128 + GLTFLoader + RGBELoader -->
+ <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+ <script>if (typeof THREE === 'undefined') document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');</script>
+ <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+ <script>if (typeof THREE !== 'undefined' && !THREE.GLTFLoader) document.write('<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>');</script>
+ <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/RGBELoader.js"></script>
+ <script>if (typeof THREE !== 'undefined' && !THREE.RGBELoader) document.write('<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/RGBELoader.js"><\/script>');</script>
+</head>
+<body>
+ <div id="err"></div>
+
+ <!-- 1. BEÁLLÍTÓ KÉPERNYŐ -->
+ <div id="setupScreen">
+ <div>
+ <h1>⛵ 18. század – 3D HD + GLB/HDRI Ulmer Schachtel</h1>
+ <p class="subtitle">Ulmtól Mohácsig • Simított 3D domborzat • Intelligens kamera • .glb &amp; .hdr támogatás</p>
+ </div>
+
+ <div class="card">
+ <h2>1. A Duna útja Ulmtól Dél-Magyarországig (15 állomás)</h2>
+ <div class="btn-row">
+ <button class="btn btn-blue" id="btnDefDanube">🗺️ Ulm → Mohács (18. sz.) térkép</button>
+ <label class="btn">📷 Saját fotó háttérnek<input type="file" id="inpCam" accept="image/*" capture="environment"></label>
+ <label class="btn">🖼️ Galéria<input type="file" id="inpGal" accept="image/*"></label>
+ </div>
+ <div class="preview-wrap">
+ <canvas id="trackPreview" width="800" height="500"></canvas>
+ </div>
+ <p class="hint">
+ ✨ <b>Javított 3D látvány:</b> simított, természetes hegyoldalak és dombtalapzatok (kockás kiugrások nélkül) + terep-ütközés elleni kamera, amely kanyarban sem megy bele a partba.
+ </p>
+ </div>
+
+ <div class="card">
+ <h2>2. Valódi 3D modellek (.glb) és HDRI égbolt (opcionális)</h2>
+ <div class="btn-row">
+ <label class="btn btn-purple">⛵ Saját 3D hajó (.glb)<input type="file" id="inpBoatGlb" accept=".glb,.gltf"></label>
+ <button class="btn btn-red" id="btnResetBoatGlb" style="display:none;">✖ Eredeti dereglye</button>
+ <label class="btn btn-blue">🌅 Saját HDRI égbolt (.hdr)<input type="file" id="inpHdr" accept=".hdr"></label>
+ <button class="btn btn-red" id="btnResetHdr" style="display:none;">✖ Dinamikus égbolt</button>
+ </div>
+
+ <div class="glb-box" id="boatGlbPanel" style="display:none;">
+ <div class="glb-status" id="boatGlbStatus">✅ Betöltött 3D hajó</div>
+ <div class="ctrl-grid">
+ <div class="ctrl-item">
+ <span>Orr iránya (Forgatás): <b id="lblBoatRot">0°</b></span>
+ <button class="btn" id="btnBoatRot" style="justify-content:center;">🔄 +90° forgatás</button>
+ </div>
+ <div class="ctrl-item">
+ <span>Méret: <b id="lblBoatScale">1.00x</b></span>
+ <input type="range" id="rngBoatScale" min="0.5" max="2.0" step="0.05" value="1.0">
+ </div>
+ <div class="ctrl-item">
+ <span>Vízvonal magasság: <b id="lblBoatY">0.0</b></span>
+ <input type="range" id="rngBoatY" min="-1.5" max="1.5" step="0.1" value="0.0">
+ </div>
+ <div class="ctrl-item">
+ <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:8px;">
+ <input type="checkbox" id="chkBoatNpc" checked> NPC hajókra is
+ </label>
+ </div>
+ </div>
+ </div>
+
+ <div class="glb-box">
+ <div class="btn-row" style="margin-bottom:2px;">
+ <select class="sel" id="selLandmark">
+ <option value="ulm">1. Ulm (Dóm &amp; város)</option>
+ <option value="weltenburg">2. Weltenburgi apátság</option>
+ <option value="regensburg">3. Regensburg</option>
+ <option value="passau">4. Passau</option>
+ <option value="strudengau">6. Strudengau (Greinburg)</option>
+ <option value="wachau">7. Wachau (Melki apátság)</option>
+ <option value="vienna">8. Bécs (Stephansdom)</option>
+ <option value="deveny_pozsony">9. Dévény és Pozsony</option>
+ <option value="komarom">11. Komáromi csillagerőd</option>
+ <option value="esztergom">12. Esztergom várhegy</option>
+ <option value="visegrad">12. Visegrádi Fellegvár</option>
+ <option value="budapest">13. Budai Vár</option>
+ <option value="dunafoldvar">14. Dunaföldvár Csonka-torony</option>
+ <option value="mohacs">15. Mohács kiszállópart</option>
+ </select>
+ <label class="btn btn-amber">🏰 3D épület (.glb) feltöltése<input type="file" id="inpLandmarkGlb" accept=".glb,.gltf"></label>
+ </div>
+ <div class="badge-list" id="landmarkGlbList"></div>
+ <div class="glb-status" id="hdrStatus" style="color:#bae6fd;display:none;"></div>
+ </div>
+ </div>
+
+ <div class="card">
+ <h2>3. Hajóskapitány választása (TE + 4 NPC Ulmer Schachtel)</h2>
+ <div class="btn-row">
+ <label class="btn btn-amber">➕ Kapitány fotók feltöltése<input type="file" id="inpRacers" accept="image/*" multiple></label>
+ <button class="btn" id="btnDifficulty">🐢 NPC tempó: Kényelmes</button>
+ </div>
+ <div class="racer-grid" id="racerGrid"></div>
+ <p class="hint">👆 Koppints a saját kapitányod fotójára! (W/A/S/D vagy nyilak + Szóköz = Hajrá, C = Kamera)</p>
+ </div>
+
+ <button class="btn btn-green" id="btnStart">🚣 VÍZRE SZÁLLÁS ULMBÓL (3D HD)!</button>
+ </div>
+
+ <!-- 2. 3D VERSENY KÉPERNYŐ -->
+ <div id="raceScreen">
+ <div id="threeWrap"></div>
+ <div id="countdown">3</div>
+ <div id="toast"></div>
+
+ <div class="hud-left">
+ <div class="hud-big">
+ <span id="hudPos">1./5</span>
+ <span class="prog" id="hudProg">0%</span>
+ </div>
+ <div id="hudRegion">I. Bajor szakasz</div>
+ <div id="hudCity">📍 1. Ulm (Rajt)</div>
+ <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Tempó: <b id="hudSpd" style="color:#fff">0</b> km/h</div>
+ <div class="boost-bar"><div id="boostFill"></div></div>
+ <div id="hudRanks"></div>
+ </div>
+
+ <div class="hud-right">
+ <div class="hbtn-row">
+ <button class="hbtn" id="btnCamMode">🎥 Követő</button>
+ <button class="hbtn" id="btnTimeMode">🕒 Auto</button>
+ <button class="hbtn on" id="btnQuality">✨ HD</button>
+ <button class="hbtn on" id="btnSnd">🔊</button>
+ <button class="hbtn" id="btnMenu">⚙️ Menü</button>
+ </div>
+ <canvas id="minimap" width="156" height="98"></canvas>
+ </div>
+
+ <div class="steer">
+ <button class="sbtn" id="tL">◀</button>
+ <button class="sbtn" id="tR">▶</button>
+ </div>
+ <div class="pedals">
+ <button class="pbtn p-bst" id="tBoost">🚣<br>HAJRÁ</button>
+ <button class="pbtn p-brk" id="tBrk">FÉK /<br>VISSZA</button>
+ <button class="pbtn p-gas" id="tGas">EVEZÉS</button>
+ </div>
+
+ <div id="finishModal">
+ <div class="finish-box">
+ <h2 id="finishTitle">🏆 MEGÉRKEZTÉL DÉL-MAGYARORSZÁGRA!</h2>
+ <div id="podiumList"></div>
+ <div class="btn-row" style="justify-content:center;margin:0;">
+ <button class="btn btn-blue" id="btnAgain">🔄 Új út Ulmból</button>
+ <button class="btn" id="btnBackSetup">⚙️ Térkép / 3D Modellek</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ window.onerror = function (msg, url, line) {
+ var e = document.getElementById('err');
+ e.style.display = 'block';
+ e.textContent = 'Hiba (' + line + '. sor): ' + msg;
+ };
+
+ (function () {
+ var WORLD_W = 1600, WORLD_H = 1000;
+ var SCALE_3D = 0.28;
+ var bgCanvas = null;
+ var isDanubeMap = true;
+ var sndOn = true;
+ var highQuality = true;
+ var camMode = 0;
+ var camNames = ['🎥 Követő', '🗺️ Magas 3D', '🚣 Fedélzet'];
+ var timeMode = 0;
+ var timeNames = ['🕒 Auto', '🌅 Reggel', '☀️ Dél', '🌇 Este'];
+
+ var npcDiff = 0;
+ var npcDiffLabels = ['🐢 NPC tempó: Kényelmes', '🐌 NPC tempó: Nagyon lassú', '⛵ NPC tempó: Közepes'];
+
+ var FLAG_COLORS = ['#ef4444', '#2563eb', '#eab308', '#16a34a', '#9333ea', '#ec4899', '#0d9488', '#ea580c'];
+ var racers = [];
+ var selectedRacerIdx = 0;
+
+ var customBoatModel = null;
+ var customBoatCfg = { rotDeg: 0, scale: 1.0, yOff: 0.0, applyNpc: true, name: '' };
+ var customLandmarks = {};
+ var customHdrRawTex = null;
+ var customHdrName = '';
+
+ var DANUBE_STATIONS = [
+ { num: '1.', name: 'Ulm', region: 'I. Bajor szakasz', x: 155, y: 235, landmark: 'ulm', toast: '⛪ 1. Ulm: Reggeli párában indulsz a csonka Ulmi dóm és a ferde Metzgerturm alól!' },
+ { num: '2.', name: 'Weltenburgi-szoros', region: 'I. Bajor szakasz', x: 265, y: 180, landmark: 'weltenburg', toast: '⛰️ 2. Weltenburgi-szoros: Fehér mészkőfalak és a barokk apátság!' },
+ { num: '3.', name: 'Regensburg', region: 'I. Bajor szakasz', x: 375, y: 135, landmark: 'regensburg', toast: '🌉 3. Regensburg: Vigyázz a 12. századi Kőhíd (Steinerne Brücke) örvényeire!' },
+ { num: '4.', name: 'Passau', region: 'I. Bajor szakasz', x: 495, y: 180, landmark: 'passau', toast: '🌊 4. Passau: Három folyó (Duna, zöld Inn, sötét Ilz) és a Veste Oberhaus!' },
+ { num: '5.', name: 'Schlögeni hurok', region: 'II. Osztrák szakasz', x: 585, y: 285, landmark: 'schlogen', toast: '↩️ 5. Schlögeni hurok: Éles, közel 180°-os kanyar az erdős hegyek között!' },
+ { num: '', name: 'Schlögeni kanyar', region: 'II. Osztrák szakasz', x: 675, y: 195, landmark: null, hideLabel: true },
+ { num: '6.', name: 'Strudengau (Grein)', region: 'II. Osztrák szakasz', x: 785, y: 245, landmark: 'strudengau', toast: '🌀 6. Strudengau: A rettegett sziklaszoros, örvények és Greinburg vára!' },
+ { num: '7.', name: 'Wachau (Melk–Dürnstein)', region: 'II. Osztrák szakasz', x: 915, y: 200, landmark: 'wachau', toast: '🍇 7. Wachau-völgy: Szőlőteraszok, a sárga Melki apátság és Dürnstein kék tornya!' },
+ { num: '8.', name: 'Bécs (Rossau)', region: 'II. Osztrák szakasz', x: 1045, y: 245, landmark: 'vienna', toast: '⛪ 8. Bécs: Stephansdom és a rossaui kikötő – itt adják ki a telepesek menlevelét!' },
+ { num: '9.', name: 'Dévény és Pozsony', region: 'III. Magyar kapu és Dunakanyar', x: 1160, y: 285, landmark: 'deveny_pozsony', toast: '🏰 9. Porta Hungarica: Az ép Dévény vára és a négy tornyos Pozsonyi vár!' },
+ { num: '10.', name: 'Szigetköz és Csallóköz', region: 'III. Magyar kapu és Dunakanyar', x: 1260, y: 355, landmark: 'szigetkoz', toast: '⚙️ 10. Szigetköz: Többágú síksági meder, nádasok és forgó fa hajómalmok!' },
+ { num: '11.', name: 'Komárom', region: 'III. Magyar kapu és Dunakanyar', x: 1355, y: 385, landmark: 'komarom', toast: '⭐ 11. Komárom: A Vág torkolata és a csillag alaprajzú bástyás erődrendszer!' },
+ { num: '12.', name: 'Esztergom', region: 'III. Magyar kapu és Dunakanyar', x: 1430, y: 440, landmark: 'esztergom', toast: '🏰 12. Dunakanyar – Esztergom: 18. századi várhegy (bazilika még nincs)!' },
+ { num: '12.', name: 'Visegrád – Vác', region: 'III. Magyar kapu és Dunakanyar', x: 1425, y: 540, landmark: 'visegrad', toast: '🏯 12. Dunakanyar: Jobbra a Visegrádi Fellegvár és a Salamon-torony, balra Vác!' },
+ { num: '13.', name: 'Buda és Pest', region: 'III. Magyar kapu és Dunakanyar', x: 1345, y: 635, landmark: 'budapest', toast: '🌉 13. Buda és Pest: Barokk Budai Vár, szőlős Gellért-hegy és a hajóhíd!' },
+ { num: '14.', name: 'Dunaföldvár – Paks', region: 'IV. Dél-Magyarország', x: 1285, y: 755, landmark: 'dunafoldvar', toast: '🏜️ 14. Dunaföldvár – Tolna: Jobbra sárga löszfal présházakkal és a Csonka-torony!' },
+ { num: '15.', name: 'Baja – Mohács (Cél)', region: 'IV. Dél-Magyarország', x: 1225, y: 880, landmark: 'mohacs', toast: '🌅 15. Gemenc és Mohács: Aranyórás kikötés! Szétszedett dereglyék és ökrösszekerek!' }
+ ];
+
+ var toastEl = document.getElementById('toast');
+ var toastT = null;
+ function showToast(msg) {
+ toastEl.textContent = msg;
+ toastEl.style.display = 'block';
+ clearTimeout(toastT);
+ toastT = setTimeout(function () { toastEl.style.display = 'none'; }, 3600);
+ }
+
+ // --- .GLB ÉS .HDR BETÖLTÉS ---
+ function normalizeGlbScene(gltfScene, targetMaxSpan) {
+ var holder = new THREE.Group();
+ var root = gltfScene;
+ root.updateMatrixWorld(true);
+ var box = new THREE.Box3().setFromObject(root);
+ var size = new THREE.Vector3(), center = new THREE.Vector3();
+ box.getSize(size); box.getCenter(center);
+
+ var maxHoriz = Math.max(size.x, size.z, 0.001);
+ var sc = targetMaxSpan / maxHoriz;
+ root.scale.multiplyScalar(sc);
+ root.position.set(-center.x * sc, -box.min.y * sc, -center.z * sc);
+
+ root.traverse(function (ch) {
+ if (ch.isMesh) {
+ ch.castShadow = true; ch.receiveShadow = true;
+ if (ch.material && ch.material.map) ch.material.map.encoding = THREE.sRGBEncoding;
+ }
+ });
+ holder.add(root);
+ return holder;
+ }
+
+ function parseGlbFile(file, targetSpan, onReady) {
+ if (typeof THREE === 'undefined' || !THREE.GLTFLoader) {
+ alert('A GLTFLoader nem töltődött be! Ellenőrizd az internetkapcsolatot.');
+ return;
+ }
+ var reader = new FileReader();
+ reader.onload = function (ev) {
+ var loader = new THREE.GLTFLoader();
+ loader.parse(ev.target.result, '', function (gltf) {
+ onReady(normalizeGlbScene(gltf.scene, targetSpan));
+ }, function (err) {
+ alert('Nem sikerült beolvasni a 3D modellt (.glb): ' + (err && err.message ? err.message : err));
+ });
+ };
+ reader.readAsArrayBuffer(file);
+ }
+
+ document.getElementById('inpBoatGlb').addEventListener('change', function (e) {
+ var f = e.target.files && e.target.files[0]; if (!f) return;
+ parseGlbFile(f, 11.5, function (normGroup) {
+ customBoatModel = normGroup; customBoatCfg.name = f.name;
+ document.getElementById('boatGlbPanel').style.display = 'flex';
+ document.getElementById('btnResetBoatGlb').style.display = 'inline-flex';
+ document.getElementById('boatGlbStatus').textContent = '✅ 3D hajó betöltve: ' + f.name;
+ });
+ e.target.value = '';
+ });
+
+ document.getElementById('btnResetBoatGlb').onclick = function () {
+ customBoatModel = null;
+ document.getElementById('boatGlbPanel').style.display = 'none';
+ this.style.display = 'none';
+ };
+ document.getElementById('btnBoatRot').onclick = function () {
+ customBoatCfg.rotDeg = (customBoatCfg.rotDeg + 90) % 360;
+ document.getElementById('lblBoatRot').textContent = customBoatCfg.rotDeg + '°';
+ };
+ document.getElementById('rngBoatScale').oninput = function () {
+ customBoatCfg.scale = parseFloat(this.value);
+ document.getElementById('lblBoatScale').textContent = customBoatCfg.scale.toFixed(2) + 'x';
+ };
+ document.getElementById('rngBoatY').oninput = function () {
+ customBoatCfg.yOff = parseFloat(this.value);
+ document.getElementById('lblBoatY').textContent = customBoatCfg.yOff.toFixed(1);
+ };
+ document.getElementById('chkBoatNpc').onchange = function () { customBoatCfg.applyNpc = this.checked; };
+
+ function renderLandmarkGlbBadges() {
+ var wrap = document.getElementById('landmarkGlbList'); wrap.innerHTML = '';
+ Object.keys(customLandmarks).forEach(function (key) {
+ var item = customLandmarks[key], b = document.createElement('span');
+ b.className = 'badge';
+ b.innerHTML = '🏰 ' + item.label + ': ' + item.name.slice(0, 18) + ' <button title="Eltávolítás">×</button>';
+ b.querySelector('button').onclick = function () { delete customLandmarks[key]; renderLandmarkGlbBadges(); drawPreview(); };
+ wrap.appendChild(b);
+ });
+ }
+
+ document.getElementById('inpLandmarkGlb').addEventListener('change', function (e) {
+ var f = e.target.files && e.target.files[0]; if (!f) return;
+ var sel = document.getElementById('selLandmark'), key = sel.value, label = sel.options[sel.selectedIndex].text;
+ parseGlbFile(f, 24.0, function (normGroup) {
+ customLandmarks[key] = { group: normGroup, name: f.name, label: label };
+ renderLandmarkGlbBadges(); drawPreview();
+ });
+ e.target.value = '';
+ });
+
+ document.getElementById('inpHdr').addEventListener('change', function (e) {
+ var f = e.target.files && e.target.files[0]; if (!f) return;
+ if (typeof THREE === 'undefined' || !THREE.RGBELoader) { alert('Az RGBELoader nem töltődött be!'); return; }
+ var reader = new FileReader();
+ reader.onload = function (ev) {
+ try {
+ var loader = new THREE.RGBELoader(); loader.setDataType(THREE.UnsignedByteType);
+ var parsed = loader.parse(ev.target.result);
+ var tex = new THREE.DataTexture(parsed.data, parsed.width, parsed.height, parsed.format, parsed.type);
+ tex.encoding = THREE.RGBEEncoding; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+ tex.generateMipmaps = false; tex.flipY = true; tex.needsUpdate = true;
+ customHdrRawTex = tex; customHdrName = f.name;
+ var st = document.getElementById('hdrStatus');
+ st.style.display = 'block'; st.textContent = '🌅 HDRI égbolt betöltve: ' + f.name;
+ document.getElementById('btnResetHdr').style.display = 'inline-flex';
+ if (renderer) applyEnvironmentMap();
+ } catch (err) { alert('HDRI beolvasási hiba: ' + (err && err.message ? err.message : err)); }
+ };
+ reader.readAsArrayBuffer(f); e.target.value = '';
+ });
+
+ document.getElementById('btnResetHdr').onclick = function () {
+ customHdrRawTex = null; customHdrName = '';
+ document.getElementById('hdrStatus').style.display = 'none'; this.style.display = 'none';
+ if (renderer) applyEnvironmentMap();
+ };
+
+ function makeCircularAvatar(drawFn, ringColor) {
+ var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+ var g = c.getContext('2d');
+ g.save(); g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.closePath(); g.clip();
+ drawFn(g); g.restore();
+ g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2);
+ g.lineWidth = 10; g.strokeStyle = ringColor || '#ffffff'; g.stroke();
+ return { canvas: c, url: c.toDataURL() };
+ }
+
+ function initDefaultRacers() {
+ var defs = [
+ { name: 'Ulmi János', em: '🧔', bg: '#b91c1c' },
+ { name: 'Bécsi Franz', em: '🎩', bg: '#1d4ed8' },
+ { name: 'Tolnai Sepp', em: '🤠', bg: '#a16207' },
+ { name: 'Sváb Anna', em: '👒', bg: '#15803d' },
+ { name: 'Öreg Schopper', em: '⚓', bg: '#6d28d9' }
+ ];
+ racers = defs.map(function (d, i) {
+ var av = makeCircularAvatar(function (g) {
+ g.fillStyle = d.bg; g.fillRect(0, 0, 128, 128);
+ g.font = '62px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.em, 64, 68);
+ }, '#ffffff');
+ return { name: d.name, color: FLAG_COLORS[i], avatar: av.canvas, url: av.url, isDefault: true };
+ });
+ }
+
+ // --- 2D TÉRKÉP ALAP ---
+ function buildDanubeMapCanvas() {
+ WORLD_W = 1600; WORLD_H = 1000; isDanubeMap = true;
+ var c = document.createElement('canvas'); c.width = WORLD_W; c.height = WORLD_H;
+ var g = c.getContext('2d');
+
+ var landGrad = g.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+ landGrad.addColorStop(0, '#5a7e45'); landGrad.addColorStop(0.38, '#4e713f');
+ landGrad.addColorStop(0.68, '#78934e'); landGrad.addColorStop(1, '#98a358');
+ g.fillStyle = landGrad; g.fillRect(0, 0, WORLD_W, WORLD_H);
+
+ for (var p = 0; p < 160; p++) {
+ var px = ((p * 197) % WORLD_W), py = ((p * 313) % WORLD_H);
+ var rx = 35 + (p * 17) % 85, ry = 25 + (p * 23) % 65;
+ g.fillStyle = (p % 3 === 0) ? 'rgba(182, 194, 110, 0.14)' : ((p % 3 === 1) ? 'rgba(42, 74, 38, 0.16)' : 'rgba(138, 122, 82, 0.11)');
+ g.beginPath(); g.ellipse(px, py, rx, ry, (p % 6) * 0.4, 0, Math.PI * 2); g.fill();
+ }
+
+ g.fillStyle = 'rgba(218, 206, 126, 0.34)'; g.beginPath(); g.ellipse(1360, 740, 290, 240, 0.15, 0, Math.PI * 2); g.fill();
+ g.fillStyle = 'rgba(195, 208, 128, 0.28)'; g.beginPath(); g.ellipse(1280, 390, 145, 90, 0.25, 0, Math.PI * 2); g.fill();
+
+ g.fillStyle = 'rgba(214, 174, 88, 0.65)';
+ g.beginPath(); g.moveTo(1235, 650); g.lineTo(1310, 650); g.lineTo(1245, 860); g.lineTo(1165, 845); g.closePath(); g.fill();
+ g.fillStyle = 'rgba(34, 82, 44, 0.58)'; g.beginPath(); g.ellipse(1355, 855, 118, 92, -0.2, 0, Math.PI * 2); g.fill();
+
+ g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+ g.strokeStyle = '#36a082'; g.lineWidth = 34; g.beginPath(); g.moveTo(355, 445); g.quadraticCurveTo(445, 315, 495, 185); g.stroke();
+ g.strokeStyle = '#183044'; g.lineWidth = 18; g.beginPath(); g.moveTo(510, 35); g.quadraticCurveTo(500, 115, 495, 175); g.stroke();
+ g.strokeStyle = '#22648b'; g.lineWidth = 22; g.beginPath(); g.moveTo(1115, 55); g.quadraticCurveTo(1135, 170, 1140, 275); g.stroke();
+ g.strokeStyle = '#22648b'; g.lineWidth = 22; g.beginPath(); g.moveTo(1395, 95); g.quadraticCurveTo(1370, 240, 1355, 380); g.stroke();
+ g.strokeStyle = 'rgba(28, 108, 152, 0.72)'; g.lineWidth = 12;
+ g.beginPath(); g.moveTo(1185, 305); g.quadraticCurveTo(1235, 405, 1320, 388); g.stroke();
+ g.beginPath(); g.moveTo(1205, 290); g.quadraticCurveTo(1285, 285, 1345, 370); g.stroke();
+ g.strokeStyle = 'rgba(24, 92, 135, 0.68)'; g.lineWidth = 10;
+ g.beginPath(); g.moveTo(1285, 780); g.quadraticCurveTo(1365, 825, 1280, 880); g.stroke();
+ g.beginPath(); g.moveTo(1270, 825); g.quadraticCurveTo(1345, 865, 1315, 930); g.stroke();
+ g.restore();
+ bgCanvas = c;
+ }
+
+ var waypoints = [];
+ function buildDefaultDanubePath() {
+ var ctrl = DANUBE_STATIONS; waypoints = [];
+ for (var i = 0; i < ctrl.length - 1; i++) {
+ var p0 = ctrl[Math.max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(ctrl.length - 1, i + 2)];
+ var steps = 4;
+ for (var s = 0; s < steps; s++) {
+ var t = s / steps, t2 = t * t, t3 = t2 * t;
+ var x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+ var y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+ waypoints.push({ x: x, y: y, city: (p1.num ? p1.num + ' ' : '') + p1.name, region: p1.region });
+ }
+ }
+ var last = ctrl[ctrl.length - 1];
+ waypoints.push({ x: last.x, y: last.y, city: last.num + ' ' + last.name, region: last.region });
+ }
+
+ function normalizeOpenRiver(pts) {
+ if (pts.length < 4) return false;
+ var out = [];
+ for (var i = 0; i < pts.length - 1; i++) {
+ var p1 = pts[i], p2 = pts[i + 1];
+ out.push({ x: p1.x, y: p1.y, city: 'Saját Duna-szakasz', region: 'Egyéni útvonal' });
+ var d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+ if (d > 60) {
+ var steps = Math.ceil(d / 40);
+ for (var s = 1; s < steps; s++) out.push({ x: p1.x + (p2.x - p1.x) * (s / steps), y: p1.y + (p2.y - p1.y) * (s / steps), city: 'Saját Duna-szakasz', region: 'Egyéni útvonal' });
+ }
+ }
+ var endP = pts[pts.length - 1];
+ out.push({ x: endP.x, y: endP.y, city: 'Célkikötő', region: 'Egyéni útvonal' });
+ waypoints = out; return true;
+ }
+
+ function paintRiverTexture(targetCtx, pts, drawLabels) {
+ if (bgCanvas) targetCtx.drawImage(bgCanvas, 0, 0, WORLD_W, WORLD_H);
+ if (pts.length < 2) return;
+ targetCtx.save(); targetCtx.lineCap = 'round'; targetCtx.lineJoin = 'round';
+ function tracePath() {
+ targetCtx.beginPath(); targetCtx.moveTo(pts[0].x, pts[0].y);
+ for (var i = 1; i < pts.length; i++) targetCtx.lineTo(pts[i].x, pts[i].y);
+ }
+ tracePath(); targetCtx.strokeStyle = 'rgba(196, 176, 126, 0.92)'; targetCtx.lineWidth = 108; targetCtx.stroke();
+ tracePath(); targetCtx.strokeStyle = 'rgba(145, 132, 96, 0.9)'; targetCtx.lineWidth = 92; targetCtx.stroke();
+ tracePath(); targetCtx.strokeStyle = 'rgba(18, 66, 98, 0.96)'; targetCtx.lineWidth = 76; targetCtx.stroke();
+
+ if (drawLabels) {
+ function drawWaterLine(idx, dirIdx, color, label) {
+ var p = pts[idx], p2 = pts[dirIdx], ang = Math.atan2(p2.y - p.y, p2.x - p.x);
+ targetCtx.save(); targetCtx.translate(p.x, p.y); targetCtx.rotate(ang);
+ targetCtx.strokeStyle = color; targetCtx.lineWidth = 6; targetCtx.setLineDash([10, 8]);
+ targetCtx.beginPath(); targetCtx.moveTo(0, -44); targetCtx.lineTo(0, 44); targetCtx.stroke();
+ targetCtx.setLineDash([]); targetCtx.fillStyle = '#fff'; targetCtx.font = 'bold 14px Arial'; targetCtx.textAlign = 'center';
+ targetCtx.fillText(label, 0, -52); targetCtx.restore();
+ }
+ if (pts.length >= 3) { drawWaterLine(0, 1, '#4ade80', 'RAJT (ULM)'); drawWaterLine(pts.length - 1, pts.length - 2, '#fbbf24', 'CÉL (MOHÁCS)'); }
+ if (isDanubeMap) {
+ targetCtx.fillStyle = 'rgba(255, 250, 224, 0.45)'; targetCtx.font = 'bold italic 21px Georgia, serif'; targetCtx.textAlign = 'center';
+ targetCtx.fillText('SVÁBFÖLD • BAJORORSZÁG', 285, 72); targetCtx.fillText('ALPOK', 470, 565);
+ targetCtx.fillText('AUSZTRIA', 845, 365); targetCtx.fillText('ALFÖLD', 1485, 745); targetCtx.fillText('GEMENC', 1395, 875);
+
+ DANUBE_STATIONS.forEach(function (st, idx) {
+ if (st.hideLabel) return;
+ var offY = (idx % 2 === 0) ? -54 : 60, offX = 0;
+ if (st.landmark === 'esztergom' || st.landmark === 'visegrad') { offX = -98; offY = 4; }
+ if (st.landmark === 'budapest' || st.landmark === 'dunafoldvar') { offX = -112; offY = 4; }
+ if (st.landmark === 'mohacs') { offX = -118; offY = 12; }
+ if (st.landmark === 'schlogen') { offX = -16; offY = 58; }
+
+ targetCtx.fillStyle = customLandmarks[st.landmark] ? '#c084fc' : '#fbbf24';
+ targetCtx.strokeStyle = '#1e293b'; targetCtx.lineWidth = 2.5;
+ targetCtx.beginPath(); targetCtx.arc(st.x, st.y, 6, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+ var lbl = st.num + ' ' + st.name;
+ targetCtx.font = 'bold 14px Georgia, serif'; targetCtx.textAlign = 'center';
+ targetCtx.lineWidth = 3.8; targetCtx.strokeStyle = 'rgba(15, 23, 42, 0.9)'; targetCtx.strokeText(lbl, st.x + offX, st.y + offY);
+ targetCtx.fillStyle = '#fef3c7'; targetCtx.fillText(lbl, st.x + offX, st.y + offY);
+ });
+ }
+ }
+ targetCtx.restore();
+ }
+
+ // --- ELŐNÉZET ---
+ var prevCanvas = document.getElementById('trackPreview'), prevCtx = prevCanvas.getContext('2d');
+ var drawing = false, rawPts = [];
+ function drawPreview() { prevCanvas.width = WORLD_W; prevCanvas.height = WORLD_H; paintRiverTexture(prevCtx, drawing ? rawPts : waypoints, true); }
+ function getPrevPt(e) {
+ var rect = prevCanvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+ return { x: (t.clientX - rect.left) * (WORLD_W / rect.width), y: (t.clientY - rect.top) * (WORLD_H / rect.height) };
+ }
+ function startDraw(e) { e.preventDefault(); drawing = true; rawPts = [getPrevPt(e)]; drawPreview(); }
+ function moveDraw(e) {
+ if (!drawing) return; e.preventDefault();
+ var p = getPrevPt(e), last = rawPts[rawPts.length - 1];
+ if (Math.hypot(p.x - last.x, p.y - last.y) >= 40) { rawPts.push(p); drawPreview(); }
+ }
+ function endDraw(e) {
+ if (!drawing) return; e.preventDefault(); drawing = false;
+ if (normalizeOpenRiver(rawPts)) isDanubeMap = false;
+ drawPreview();
+ }
+ prevCanvas.addEventListener('mousedown', startDraw); window.addEventListener('mousemove', moveDraw); window.addEventListener('mouseup', endDraw);
+ prevCanvas.addEventListener('touchstart', startDraw, { passive: false }); prevCanvas.addEventListener('touchmove', moveDraw, { passive: false }); prevCanvas.addEventListener('touchend', endDraw, { passive: false });
+
+ function handlePhotoUpload(e) {
+ var file = e.target.files && e.target.files[0]; if (!file) return;
+ var reader = new FileReader();
+ reader.onload = function (ev) {
+ var img = new Image();
+ img.onload = function () {
+ var maxDim = 1300, sc = maxDim / Math.max(img.width, img.height);
+ WORLD_W = Math.max(540, Math.round(img.width * sc)); WORLD_H = Math.max(480, Math.round(img.height * sc));
+ var c = document.createElement('canvas'); c.width = WORLD_W; c.height = WORLD_H;
+ c.getContext('2d').drawImage(img, 0, 0, WORLD_W, WORLD_H);
+ bgCanvas = c; isDanubeMap = false; waypoints = [];
+ for (var i = 0; i <= 18; i++) {
+ var frac = i / 18;
+ waypoints.push({ x: WORLD_W * (0.12 + frac * 0.76), y: WORLD_H * (0.3 + Math.sin(frac * Math.PI * 2.2) * 0.24 + frac * 0.35), city: 'Saját folyó', region: 'Egyéni útvonal' });
+ }
+ drawPreview();
+ };
+ img.src = ev.target.result;
+ };
+ reader.readAsDataURL(file); e.target.value = '';
+ }
+ document.getElementById('inpCam').addEventListener('change', handlePhotoUpload);
+ document.getElementById('inpGal').addEventListener('change', handlePhotoUpload);
+ document.getElementById('btnDefDanube').onclick = function () { buildDanubeMapCanvas(); buildDefaultDanubePath(); drawPreview(); };
+ document.getElementById('btnDifficulty').onclick = function () { npcDiff = (npcDiff + 1) % 3; this.textContent = npcDiffLabels[npcDiff]; };
+
+ // --- KAPITÁNYOK ---
+ function renderRacerGrid() {
+ var grid = document.getElementById('racerGrid'); grid.innerHTML = '';
+ racers.forEach(function (r, idx) {
+ var card = document.createElement('div');
+ card.className = 'racer-card' + (idx === selectedRacerIdx ? ' selected' : '');
+ card.innerHTML = '<img src="' + r.url + '" style="border-color:' + r.color + '"><div class="racer-name">' + r.name + '</div><div class="racer-tag">' + (idx === selectedRacerIdx ? 'ÉN (TE)' : 'NPC') + '</div>';
+ card.onclick = function () { selectedRacerIdx = idx; renderRacerGrid(); };
+ grid.appendChild(card);
+ });
+ }
+
+ var uploadedCount = 0;
+ document.getElementById('inpRacers').addEventListener('change', function (e) {
+ Array.prototype.slice.call(e.target.files || []).forEach(function (file) {
+ var reader = new FileReader();
+ reader.onload = function (ev) {
+ var img = new Image();
+ img.onload = function () {
+ var col = FLAG_COLORS[uploadedCount % FLAG_COLORS.length];
+ var av = makeCircularAvatar(function (g) {
+ var s = Math.min(img.width, img.height);
+ g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+ }, col);
+ var name = (file.name || 'Hajós').replace(/\.[^.]+$/, '').slice(0, 11) || ('Kapitány ' + (uploadedCount + 1));
+ var nr = { name: name, color: col, avatar: av.canvas, url: av.url, isDefault: false };
+ var defIdx = -1;
+ for (var i = 0; i < racers.length; i++) if (racers[i].isDefault) { defIdx = i; break; }
+ if (defIdx !== -1) { racers[defIdx] = nr; if (uploadedCount === 0) selectedRacerIdx = defIdx; }
+ else { racers.push(nr); selectedRacerIdx = racers.length - 1; }
+ uploadedCount++; renderRacerGrid();
+ };
+ img.src = ev.target.result;
+ };
+ reader.readAsDataURL(file);
+ });
+ e.target.value = '';
+ });
+
+ // --- HANG ---
+ var actx = null, waterGain = null, waterFilter = null;
+ function initAudio() {
+ if (!sndOn) return;
+ if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+ try {
+ var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+ actx = new AC();
+ var bufSize = actx.sampleRate * 2, buffer = actx.createBuffer(1, bufSize, actx.sampleRate), data = buffer.getChannelData(0);
+ for (var i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+ var noise = actx.createBufferSource(); noise.buffer = buffer; noise.loop = true;
+ waterFilter = actx.createBiquadFilter(); waterFilter.type = 'bandpass'; waterFilter.frequency.value = 300; waterFilter.Q.value = 0.8;
+ waterGain = actx.createGain(); waterGain.gain.value = 0;
+ noise.connect(waterFilter); waterFilter.connect(waterGain); waterGain.connect(actx.destination); noise.start();
+ } catch (e) { sndOn = false; }
+ }
+ function bell(freq, dur) {
+ if (!sndOn || !actx) return;
+ try {
+ var o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = freq;
+ g.gain.setValueAtTime(0.11, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+ o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur + 0.04);
+ } catch (e) {}
+ }
+ function hazardSound(isWhirl) {
+ if (!sndOn || !actx) return;
+ try {
+ var now = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+ o.type = isWhirl ? 'sine' : 'triangle';
+ o.frequency.setValueAtTime(isWhirl ? 240 : 120, now); o.frequency.exponentialRampToValueAtTime(isWhirl ? 110 : 65, now + 0.45);
+ g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+ o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + 0.5);
+ } catch (e) {}
+ }
+
+ // =========================================================
+ // 3D MOTOR (SIMÍTOTT DOMBORZAT + KAMERA ÜTKÖZÉSVÉDELEM)
+ // =========================================================
+ var renderer = null, scene = null, camera = null, worldGroup = null;
+ var sunLight = null, hemiLight = null, skyDome = null, skyUniforms = null;
+ var pmremGen = null, currentEnvRT = null, waterUniforms = null;
+ var startLights = [], waterMillWheels = [], campfireFlames = [], cabinLanterns = [];
+ var clouds = [], mistPlanes = [], seagulls = [], jumpingFish = [], riverHazards = [], villageChimneys = [];
+ var fxParticles = [], landmarkZones = [], boats = [];
+ var racing = false, raceRunning = false, finishShown = false;
+ var raceStartTime = 0, cdInterval = null, rafId = null, hazardToastCd = 0;
+
+ var wakeGeo = null, dropGeo = null, smokeGeo = null;
+ var MAT = {};
+ var TER_SEG_X = 180, TER_SEG_Z = 112; // Sűrűbb, finomabb domborzati háló
+ var terrainGrid = null;
+
+ function to3DX(x) { return (x - WORLD_W / 2) * SCALE_3D; }
+ function to3DZ(y) { return (y - WORLD_H / 2) * SCALE_3D; }
+
+ function hash2(ix, iy) {
+ var n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+ return n - Math.floor(n);
+ }
+ function noise2(x, y) {
+ var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+ var ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+ var a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+ return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+ }
+ function fbm(x, y) {
+ return noise2(x, y) * 0.55 + noise2(x * 2.1, y * 2.1) * 0.28 + noise2(x * 4.3, y * 4.3) * 0.17;
+ }
+ function smoothstep(e0, e1, x) {
+ var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+ return t * t * (3 - 2 * t);
+ }
+
+ function distToRiverSeg(x, y) {
+ var minD2 = 1e12;
+ for (var i = 0; i < waypoints.length - 1; i++) {
+ var a = waypoints[i], b = waypoints[i + 1];
+ var dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+ var t = l2 > 0 ? ((x - a.x) * dx + (y - a.y) * dy) / l2 : 0;
+ t = Math.max(0, Math.min(1, t));
+ var px = a.x + t * dx, py = a.y + t * dy;
+ var d2 = (x - px) * (x - px) + (y - py) * (y - py);
+ if (d2 < minD2) minD2 = d2;
+ }
+ return Math.sqrt(minD2);
+ }
+
+ function makeProceduralBump(type) {
+ var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+ var g = c.getContext('2d');
+ if (type === 'stone') {
+ g.fillStyle = '#909090'; g.fillRect(0, 0, 128, 128);
+ for (var row = 0; row < 8; row++) {
+ var y = row * 16, off = (row % 2) * 16;
+ for (var col = -1; col < 5; col++) {
+ var x = col * 32 + off, shade = 140 + ((row * 37 + col * 71) & 55);
+ g.fillStyle = 'rgb(' + shade + ',' + shade + ',' + shade + ')'; g.fillRect(x + 2, y + 2, 28, 12);
+ }
+ }
+ } else if (type === 'wood') {
+ g.fillStyle = '#888'; g.fillRect(0, 0, 128, 128);
+ for (var y2 = 0; y2 < 128; y2 += 2) {
+ var s = 110 + Math.floor(Math.sin(y2 * 0.45) * 28 + Math.random() * 26);
+ g.fillStyle = 'rgb(' + s + ',' + s + ',' + s + ')'; g.fillRect(0, y2, 128, 2);
+ }
+ g.fillStyle = '#333';
+ for (var p = 0; p < 128; p += 21) g.fillRect(0, p, 128, 2);
+ } else if (type === 'roof') {
+ g.fillStyle = '#777'; g.fillRect(0, 0, 128, 128);
+ for (var r = 0; r < 16; r++) {
+ var ry = r * 8;
+ for (var c2 = 0; c2 < 16; c2++) {
+ var rx = c2 * 8 + (r % 2) * 4;
+ g.fillStyle = '#d4d4d4'; g.beginPath(); g.arc(rx, ry + 4, 3.6, 0, Math.PI); g.fill();
+ }
+ }
+ } else {
+ for (var i = 0; i < 900; i++) {
+ var gx = (i * 53) % 128, gy = (i * 97) % 128, v = 90 + (i * 29) % 130;
+ g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(gx, gy, 3, 3);
+ }
+ }
+ var tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; return tex;
+ }
+
+ function initSharedPBRMaterials() {
+ var stoneB = makeProceduralBump('stone'); stoneB.repeat.set(2, 2);
+ var woodB = makeProceduralBump('wood'); woodB.repeat.set(2, 2);
+ var roofB = makeProceduralBump('roof'); roofB.repeat.set(3, 3);
+ var groundB = makeProceduralBump('ground'); groundB.repeat.set(24, 16);
+
+ MAT.groundBump = groundB;
+ MAT.hillGrass = new THREE.MeshStandardMaterial({ color: 0x618248, roughness: 0.95, metalness: 0.0, bumpMap: groundB, bumpScale: 0.25 });
+ MAT.rockSlope = new THREE.MeshStandardMaterial({ color: 0x7a766c, roughness: 0.94, metalness: 0.02, bumpMap: stoneB, bumpScale: 0.35 });
+ MAT.stone = new THREE.MeshStandardMaterial({ color: 0xd6cfc0, roughness: 0.86, metalness: 0.04, bumpMap: stoneB, bumpScale: 0.32 });
+ MAT.stoneLight = new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.82, metalness: 0.03, bumpMap: stoneB, bumpScale: 0.22 });
+ MAT.stoneDark = new THREE.MeshStandardMaterial({ color: 0x7b756d, roughness: 0.92, metalness: 0.05, bumpMap: stoneB, bumpScale: 0.42 });
+ MAT.brick = new THREE.MeshStandardMaterial({ color: 0xb25c44, roughness: 0.86, metalness: 0.04, bumpMap: stoneB, bumpScale: 0.28 });
+ MAT.ochre = new THREE.MeshStandardMaterial({ color: 0xf2be42, roughness: 0.78, metalness: 0.05, bumpMap: stoneB, bumpScale: 0.16 });
+ MAT.roofRed = new THREE.MeshStandardMaterial({ color: 0x9e3522, roughness: 0.78, metalness: 0.06, bumpMap: roofB, bumpScale: 0.28 });
+ MAT.roofGreen = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.72, metalness: 0.1, bumpMap: roofB, bumpScale: 0.24 });
+ MAT.copper = new THREE.MeshStandardMaterial({ color: 0x3f8f72, roughness: 0.32, metalness: 0.62 });
+ MAT.gold = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.22, metalness: 0.88 });
+ MAT.woodLight = new THREE.MeshStandardMaterial({ color: 0xc89a64, roughness: 0.84, metalness: 0.03, bumpMap: woodB, bumpScale: 0.24 });
+ MAT.woodDark = new THREE.MeshStandardMaterial({ color: 0x6f4522, roughness: 0.88, metalness: 0.03, bumpMap: woodB, bumpScale: 0.28 });
+ MAT.woodDeck = new THREE.MeshStandardMaterial({ color: 0xb5844d, roughness: 0.86, metalness: 0.02, bumpMap: woodB, bumpScale: 0.22 });
+ MAT.lime = new THREE.MeshStandardMaterial({ color: 0xddd7c8, roughness: 0.92, metalness: 0.02, bumpMap: stoneB, bumpScale: 0.42 });
+ MAT.blueTower = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.74, metalness: 0.05, bumpMap: stoneB, bumpScale: 0.16 });
+ MAT.pine = new THREE.MeshStandardMaterial({ color: 0x28593a, roughness: 0.92, metalness: 0.0 });
+ MAT.oak = new THREE.MeshStandardMaterial({ color: 0x3d7a3c, roughness: 0.9, metalness: 0.0 });
+ MAT.vine = new THREE.MeshStandardMaterial({ color: 0x629639, roughness: 0.92, metalness: 0.0 });
+ MAT.reed = new THREE.MeshStandardMaterial({ color: 0x7da142, roughness: 0.92, metalness: 0.0 });
+ MAT.canvas = new THREE.MeshStandardMaterial({ color: 0xf4ecd8, roughness: 0.94, metalness: 0.0 });
+ }
+
+ function setShadows(obj, cast, recv) {
+ obj.traverse(function (ch) {
+ if (ch.isMesh) { if (cast !== undefined) ch.castShadow = cast; if (recv !== undefined) ch.receiveShadow = recv; }
+ });
+ }
+
+ function applyEnvironmentMap() {
+ if (!renderer || !scene || !pmremGen) return;
+ if (currentEnvRT) { currentEnvRT.dispose(); currentEnvRT = null; }
+ if (customHdrRawTex) {
+ currentEnvRT = pmremGen.fromEquirectangular(customHdrRawTex);
+ scene.environment = currentEnvRT.texture; scene.background = currentEnvRT.texture;
+ if (skyDome) skyDome.visible = false;
+ } else {
+ var envScene = new THREE.Scene();
+ envScene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 16, 12), new THREE.MeshBasicMaterial({ color: 0x8cc6e8, side: THREE.BackSide })));
+ var envGround = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshBasicMaterial({ color: 0x4f6d3c, side: THREE.DoubleSide }));
+ envGround.rotation.x = -Math.PI / 2; envGround.position.y = -5; envScene.add(envGround);
+ var envSun = new THREE.Mesh(new THREE.SphereGeometry(5, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff5d6 }));
+ envSun.position.set(18, 22, 12); envScene.add(envSun);
+ currentEnvRT = pmremGen.fromScene(envScene, 0.04);
+ scene.environment = currentEnvRT.texture; scene.background = new THREE.Color(0x9bcbe6);
+ if (skyDome) skyDome.visible = true;
+ }
+ }
+
+ function initThreeOnce() {
+ if (renderer) return true;
+ if (typeof THREE === 'undefined') {
+ var e = document.getElementById('err'); e.style.display = 'block';
+ e.textContent = 'Nem sikerült betölteni a 3D motort (Three.js). Ellenőrizd az internetkapcsolatot!';
+ return false;
+ }
+ var wrap = document.getElementById('threeWrap');
+ renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
+ renderer.setSize(window.innerWidth, window.innerHeight);
+ renderer.shadowMap.enabled = highQuality;
+ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure = 1.08;
+ renderer.outputEncoding = THREE.sRGBEncoding;
+
+ wrap.innerHTML = ''; wrap.appendChild(renderer.domElement);
+ pmremGen = new THREE.PMREMGenerator(renderer); pmremGen.compileEquirectangularShader();
+
+ scene = new THREE.Scene();
+ scene.background = new THREE.Color(0x9bcbe6);
+ scene.fog = new THREE.FogExp2(0xa9d2e8, 0.0020);
+ camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.5, 1200);
+
+ hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3b4d30, 0.65); scene.add(hemiLight);
+ sunLight = new THREE.DirectionalLight(0xfff1d6, 1.38);
+ sunLight.position.set(120, 140, 80); sunLight.castShadow = true;
+ sunLight.shadow.mapSize.width = 1024; sunLight.shadow.mapSize.height = 1024;
+ sunLight.shadow.camera.near = 20; sunLight.shadow.camera.far = 360;
+ var sd = 95;
+ sunLight.shadow.camera.left = -sd; sunLight.shadow.camera.right = sd;
+ sunLight.shadow.camera.top = sd; sunLight.shadow.camera.bottom = -sd;
+ sunLight.shadow.bias = -0.0008;
+ scene.add(sunLight); scene.add(sunLight.target);
+
+ skyUniforms = {
+ uTopColor: { value: new THREE.Color(0x2a6fb0) }, uHorizonColor: { value: new THREE.Color(0xcce6f4) },
+ uSunDir: { value: new THREE.Vector3(0.45, 0.5, 0.3).normalize() }, uSunColor: { value: new THREE.Color(0xfff5d6) }
+ };
+ var skyMat = new THREE.ShaderMaterial({
+ side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
+ vertexShader: 'varying vec3 vWorldDir; void main(){ vWorldDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+ fragmentShader: [
+ 'uniform vec3 uTopColor; uniform vec3 uHorizonColor; uniform vec3 uSunDir; uniform vec3 uSunColor;',
+ 'varying vec3 vWorldDir;',
+ 'void main() {',
+ '  vec3 dir = normalize(vWorldDir); float h = clamp(dir.y, 0.0, 1.0);',
+ '  vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.55));',
+ '  float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);',
+ '  col += uSunColor * pow(sunAmt, 14.0) * 0.38;',
+ '  col += uSunColor * smoothstep(0.9972, 0.9994, sunAmt) * 1.45;',
+ '  gl_FragColor = vec4(col, 1.0);',
+ '}'
+ ].join('\n')
+ });
+ skyDome = new THREE.Mesh(new THREE.SphereGeometry(980, 24, 16), skyMat); scene.add(skyDome);
+
+ var outerMesh = new THREE.Mesh(new THREE.PlaneGeometry(2800, 2800), new THREE.MeshStandardMaterial({ color: 0x5c7d48, roughness: 0.96, metalness: 0 }));
+ outerMesh.rotation.x = -Math.PI / 2; outerMesh.position.y = -0.35; outerMesh.receiveShadow = true; scene.add(outerMesh);
+
+ worldGroup = new THREE.Group(); scene.add(worldGroup);
+ initSharedPBRMaterials();
+ applyEnvironmentMap();
+
+ wakeGeo = new THREE.CircleGeometry(1.15, 8); dropGeo = new THREE.SphereGeometry(0.22, 5, 5); smokeGeo = new THREE.DodecahedronGeometry(0.65, 0);
+
+ window.addEventListener('resize', function () {
+ if (!renderer || !camera) return;
+ camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth, window.innerHeight);
+ });
+ return true;
+ }
+
+ // =========================================================
+ // SIMÍTOTT, TERMÉSZETES 3D DOMBORZAT (KOCKÁS KIUGRÁSOK NÉLKÜL)
+ // =========================================================
+ function computeRawTerrainHeight(wx, wy, distR) {
+ if (distR < 42) return -2.0;
+ var bankT = smoothstep(42, 82, distR);     // Lágy part-emelkedés
+ var mtnT = smoothstep(58, 122, distR);     // A magas hegyek csak a parttól kicsit távolabb emelkednek meredeken!
+ var baseH = -2.0 + bankT * 2.85;
+
+ if (!isDanubeMap) return baseH + bankT * (fbm(wx * 0.008, wy * 0.008) * 1.5);
+
+ var n = fbm(wx * 0.0052, wy * 0.0052);
+ var nFine = fbm(wx * 0.016 + 13.7, wy * 0.016 + 7.1);
+ var h = baseH;
+
+ // Bajor dombság
+ if (wx < 560) h += smoothstep(560, 410, wx) * mtnT * (2.6 + n * 9.0);
+ // Weltenburgi mészkőszoros (simább, természetes falak)
+ var dWelt = Math.hypot(wx - 265, wy - 180);
+ if (dWelt < 135) h += smoothstep(135, 48, dWelt) * smoothstep(50, 92, distR) * (9.5 + nFine * 5.0);
+ // Osztrák hegyvidék
+ if (wx > 430 && wx < 1070 && wy < 460) {
+ var ausFade = smoothstep(430, 550, wx) * smoothstep(1070, 950, wx) * smoothstep(460, 310, wy);
+ h += ausFade * mtnT * (4.5 + n * 14.5 + nFine * 2.8);
+ }
+ // Alpok távolabb délen
+ var alpFac = Math.max(smoothstep(290, 45, Math.hypot((wx - 340) * 0.65, wy - 595)), smoothstep(270, 45, Math.hypot((wx - 700) * 0.7, wy - 560)));
+ h += alpFac * mtnT * (16.0 + n * 24.0);
+ // Kis-Kárpátok
+ h += smoothstep(185, 40, Math.hypot((wx - 1185) * 0.75, wy - 155)) * mtnT * (9.0 + n * 12.5);
+ // Dunakanyar (Börzsöny + Visegrádi-hegység)
+ var dkFac = Math.max(smoothstep(150, 40, Math.hypot(wx - 1505, wy - 435)), smoothstep(140, 35, Math.hypot(wx - 1335, wy - 525)));
+ h += dkFac * mtnT * (10.5 + n * 13.0);
+ // Budai hegyek
+ h += smoothstep(140, 40, Math.hypot(wx - 1245, wy - 635)) * mtnT * (6.5 + n * 7.8);
+ // Dunaföldvár – Tolna sárga löszfal (szép íves partoldal)
+ if (wy > 665 && wy < 855 && wx < 1310 && wx > 1130) {
+ var loessBand = smoothstep(665, 710, wy) * smoothstep(855, 815, wy) * smoothstep(1130, 1215, wx);
+ h += loessBand * smoothstep(52, 86, distR) * (6.2 + nFine * 1.8);
+ }
+ // Mecsek / Szekszárdi-dombság
+ h += smoothstep(175, 45, Math.hypot((wx - 1035) * 0.8, wy - 855)) * mtnT * (7.5 + n * 9.5);
+ h += bankT * (nFine * 0.7);
+ return h;
+ }
+
+ function getTerrainHeight(wx, wy) {
+ if (!terrainGrid) return 0.9;
+ var gx = (wx / WORLD_W) * TER_SEG_X, gz = (wy / WORLD_H) * TER_SEG_Z;
+ var ix = Math.max(0, Math.min(TER_SEG_X - 1, Math.floor(gx)));
+ var iz = Math.max(0, Math.min(TER_SEG_Z - 1, Math.floor(gz)));
+ var fx = Math.max(0, Math.min(1, gx - ix)), fz = Math.max(0, Math.min(1, gz - iz));
+ var stride = TER_SEG_X + 1;
+ var h00 = terrainGrid[iz * stride + ix], h10 = terrainGrid[iz * stride + ix + 1];
+ var h01 = terrainGrid[(iz + 1) * stride + ix], h11 = terrainGrid[(iz + 1) * stride + ix + 1];
+ return (h00 + (h10 - h00) * fx) * (1 - fz) + (h01 + (h11 - h01) * fx) * fz;
+ }
+
+ function build3DTerrainMesh() {
+ var texCanvas = document.createElement('canvas');
+ texCanvas.width = WORLD_W; texCanvas.height = WORLD_H;
+ paintRiverTexture(texCanvas.getContext('2d'), waypoints, false);
+ var groundTex = new THREE.CanvasTexture(texCanvas);
+ groundTex.anisotropy = 4; groundTex.encoding = THREE.sRGBEncoding;
+
+ var geo = new THREE.PlaneGeometry(WORLD_W * SCALE_3D, WORLD_H * SCALE_3D, TER_SEG_X, TER_SEG_Z);
+ geo.rotateX(-Math.PI / 2);
+
+ var pos = geo.attributes.position, count = pos.count;
+ var stride = TER_SEG_X + 1, rows = TER_SEG_Z + 1;
+ var rawH = new Float32Array(count);
+ var isWaterMask = new Uint8Array(count);
+
+ for (var i = 0; i < count; i++) {
+ var wx = pos.getX(i) / SCALE_3D + WORLD_W / 2;
+ var wy = pos.getZ(i) / SCALE_3D + WORLD_H / 2;
+ var dR = distToRiverSeg(wx, wy);
+ rawH[i] = computeRawTerrainHeight(wx, wy, dR);
+ if (dR < 40) isWaterMask[i] = 1;
+ }
+
+ // 2 körös 3x3 Gaussian-jellegű simítás -> eltünteti a szögletes lépcsőzést!
+ var bufA = rawH, bufB = new Float32Array(count);
+ for (var pass = 0; pass < 2; pass++) {
+ for (var z = 0; z < rows; z++) {
+ for (var x = 0; x < stride; x++) {
+ var idx = z * stride + x;
+ if (isWaterMask[idx] || x === 0 || z === 0 || x === stride - 1 || z === rows - 1) {
+ bufB[idx] = bufA[idx]; continue;
+ }
+ var sum = bufA[idx] * 4 +
+ bufA[idx - 1] * 2 + bufA[idx + 1] * 2 + bufA[idx - stride] * 2 + bufA[idx + stride] * 2 +
+ bufA[idx - stride - 1] + bufA[idx - stride + 1] + bufA[idx + stride - 1] + bufA[idx + stride + 1];
+ bufB[idx] = sum / 16.0;
+ }
+ }
+ var tmp = bufA; bufA = bufB; bufB = tmp;
+ }
+ terrainGrid = bufA;
+
+ var colors = new Float32Array(count * 3);
+ for (var k = 0; k < count; k++) {
+ var h = terrainGrid[k];
+ pos.setY(k, h);
+ var wx2 = pos.getX(k) / SCALE_3D + WORLD_W / 2;
+ var wy2 = pos.getZ(k) / SCALE_3D + WORLD_H / 2;
+
+ var r = 1.0, g = 1.0, b = 1.0;
+ if (isDanubeMap) {
+ if (h < 0.25) { r = 0.86; g = 0.84; b = 0.78; }
+ else if (wy2 > 665 && wy2 < 855 && wx2 < 1310 && h > 4.6) { r = 1.15; g = 1.02; b = 0.76; }
+ else if (Math.hypot(wx2 - 265, wy2 - 180) < 130 && h > 5.5) { r = 1.16; g = 1.14; b = 1.08; }
+ else if (h > 22.0) { r = 1.38; g = 1.40; b = 1.44; }
+ else if (h > 11.5) { r = 0.94; g = 0.92; b = 0.88; }
+ else { r = 0.96; g = 1.02; b = 0.94; }
+ }
+ colors[k * 3] = r; colors[k * 3 + 1] = g; colors[k * 3 + 2] = b;
+ }
+
+ geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+ geo.computeVertexNormals();
+
+ var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+ map: groundTex, vertexColors: true, roughness: 0.94, metalness: 0.02,
+ bumpMap: MAT.groundBump, bumpScale: 0.22
+ }));
+ mesh.receiveShadow = true;
+ worldGroup.add(mesh);
+ }
+
+ // =========================================================
+ // HULLÁMZÓ GLSL VÍZSHADER
+ // =========================================================
+ function buildShaderRiverMesh() {
+ if (waypoints.length < 2) return;
+ var cols = 8, halfW = 13.4;
+ var positions = [], uvs = [], indices = [], totalLen = 0;
+
+ for (var i = 0; i < waypoints.length; i++) {
+ var cur = waypoints[i], prev = waypoints[Math.max(0, i - 1)], next = waypoints[Math.min(waypoints.length - 1, i + 1)];
+ if (i > 0) totalLen += Math.hypot(cur.x - prev.x, cur.y - prev.y) * SCALE_3D;
+ var dx = next.x - prev.x, dy = next.y - prev.y, len = Math.hypot(dx, dy) || 1;
+ var nx = -dy / len, ny = dx / len, cx = to3DX(cur.x), cz = to3DZ(cur.y);
+
+ for (var c = 0; c <= cols; c++) {
+ var u = c / cols, side = (u - 0.5) * 2.0;
+ positions.push(cx + nx * side * halfW, 0.0, cz + ny * side * halfW);
+ uvs.push(u, totalLen / 18.0);
+ }
+ if (i > 0) {
+ var row0 = (i - 1) * (cols + 1), row1 = i * (cols + 1);
+ for (var c2 = 0; c2 < cols; c2++) {
+ indices.push(row0 + c2, row0 + c2 + 1, row1 + c2);
+ indices.push(row0 + c2 + 1, row1 + c2 + 1, row1 + c2);
+ }
+ }
+ }
+
+ var wGeo = new THREE.BufferGeometry();
+ wGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+ wGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+ wGeo.setIndex(indices); wGeo.computeVertexNormals();
+
+ waterUniforms = {
+ uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0.45, 0.5, 0.3).normalize() },
+ uSunColor: { value: new THREE.Color(0xfff5d6) }, uSkyColor: { value: new THREE.Color(0x9bcbe6) },
+ uFogColor: { value: new THREE.Color(0xa9d2e8) }, uFogDensity: { value: 0.0020 }
+ };
+
+ var waterMat = new THREE.ShaderMaterial({
+ transparent: true, uniforms: waterUniforms,
+ vertexShader: [
+ 'uniform float uTime; varying vec2 vUv; varying vec3 vWorldPos; varying float vViewDist;',
+ 'void main() {',
+ '  vUv = uv; vec3 p = position;',
+ '  float edge = 1.0 - abs(uv.x - 0.5) * 2.0;',
+ '  float w1 = sin(uv.y * 5.8 - uTime * 2.4 + uv.x * 8.0) * 0.13;',
+ '  float w2 = cos(uv.y * 10.6 - uTime * 3.3 - uv.x * 12.0) * 0.07;',
+ '  p.y += (w1 + w2) * clamp(edge * 1.45, 0.15, 1.0);',
+ '  vec4 wp = modelMatrix * vec4(p, 1.0); vWorldPos = wp.xyz;',
+ '  vec4 mv = viewMatrix * wp; vViewDist = length(mv.xyz);',
+ '  gl_Position = projectionMatrix * mv;',
+ '}'
+ ].join('\n'),
+ fragmentShader: [
+ 'uniform float uTime; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uSkyColor; uniform vec3 uFogColor; uniform float uFogDensity;',
+ 'varying vec2 vUv; varying vec3 vWorldPos; varying float vViewDist;',
+ 'void main() {',
+ '  float flow = vUv.y - uTime * 0.44;',
+ '  float r1 = sin(flow * 18.0 + vUv.x * 24.0 + sin(flow * 5.5) * 1.3);',
+ '  float r2 = cos(flow * 29.0 - vUv.x * 34.0 + uTime * 0.8);',
+ '  float r3 = sin(vWorldPos.x * 0.62 + vWorldPos.z * 0.52 - uTime * 2.1);',
+ '  vec3 N = normalize(vec3((r1 * 0.11 + r2 * 0.07), 1.0, (r2 * 0.09 + r3 * 0.08)));',
+ '  vec3 V = normalize(cameraPosition - vWorldPos); vec3 L = normalize(uSunDir);',
+ '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);',
+ '  float bankDist = abs(vUv.x - 0.5) * 2.0;',
+ '  vec3 baseCol = mix(vec3(0.04, 0.22, 0.37), vec3(0.14, 0.45, 0.54), smoothstep(0.55, 0.96, bankDist));',
+ '  vec3 col = mix(baseCol, uSkyColor * 0.96, clamp(fresnel * 0.76 + 0.1, 0.0, 0.84));',
+ '  vec3 H = normalize(L + V);',
+ '  col += uSunColor * (pow(max(dot(N, H), 0.0), 150.0) * 1.35 + pow(max(dot(N, H), 0.0), 20.0) * 0.18);',
+ '  float foam = smoothstep(0.83 + sin(flow * 22.0 + r1 * 2.5) * 0.045, 0.97, bankDist);',
+ '  col = mix(col, vec3(0.92, 0.97, 1.0), foam * 0.66);',
+ '  float fogF = 1.0 - exp(-uFogDensity * uFogDensity * vViewDist * vViewDist);',
+ '  col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));',
+ '  gl_FragColor = vec4(col, mix(0.95, 0.45, smoothstep(0.88, 1.0, bankDist)));',
+ '}'
+ ].join('\n')
+ });
+
+ var waterMesh = new THREE.Mesh(wGeo, waterMat); waterMesh.position.y = 0.02;
+ worldGroup.add(waterMesh);
+ }
+
+ // --- ORGANIKUS SZIKLÁK ÉS TERMÉSZETES TALAPZATOK (KOCKÁK HELYETT!) ---
+ function makeOrganicRock(rx, ry, rz, mat, seed) {
+ var geo = new THREE.SphereGeometry(1, 14, 10);
+ var pos = geo.attributes.position;
+ for (var i = 0; i < pos.count; i++) {
+ var x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+ var bump = 0.82 + 0.32 * noise2(x * 2.4 + seed, z * 2.4 + y * 1.8);
+ // Lapos alj, természetes íves sziklatető
+ var yMod = y < 0 ? y * 0.55 : y;
+ pos.setXYZ(i, x * rx * bump, yMod * ry * bump, z * rz * bump);
+ }
+ geo.computeVertexNormals();
+ var m = new THREE.Mesh(geo, mat);
+ m.castShadow = true; m.receiveShadow = true;
+ return m;
+ }
+
+ function addNaturalMound(g, w, d, mat) {
+ // Szögletes kocka-alapzat helyett természetes, lankásan kiszélesedő domb/sziklapad
+ var r = Math.max(w, d) * 0.52;
+ var m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.84, r * 1.38, 7.2, 16), mat || MAT.hillGrass);
+ m.position.y = -3.62;
+ m.scale.set(w >= d ? 1.08 : 0.92, 1, d > w ? 1.08 : 0.92);
+ g.add(m);
+ }
+
+ // --- INSTANCED ERDŐK ÉS NÁDASOK ---
+ function buildInstancedNature() {
+ var pineTrunks = [], pineCrowns = [], oakTrunks = [], oakCrowns = [], reedItems = [];
+ function nearLandmark(x, y) {
+ for (var k = 0; k < landmarkZones.length; k++) if (Math.hypot(x - landmarkZones[k].bx, y - landmarkZones[k].by) < landmarkZones[k].r * 0.78) return true;
+ return false;
+ }
+
+ var totalSamples = isDanubeMap ? 1650 : 320;
+ for (var i = 0; i < totalSamples; i++) {
+ var wx = hash2(i * 1.37, 5.1) * (WORLD_W - 60) + 30;
+ var wy = hash2(9.7, i * 2.13) * (WORLD_H - 60) + 30;
+ var dR = distToRiverSeg(wx, wy);
+ if (dR < 58 || dR > 360 || nearLandmark(wx, wy)) continue;
+ var h = getTerrainHeight(wx, wy);
+ if (h < 0.7 || h > 20.0) continue;
+ if (isDanubeMap && wy > 670 && wy < 845 && wx < 1295 && dR < 105) continue;
+
+ var isPine = (wx < 1050) || (h > 8.5);
+ var sc = 0.72 + hash2(i * 3.1, i * 0.7) * 0.78;
+ var x3 = to3DX(wx), z3 = to3DZ(wy);
+ if (isPine) { pineTrunks.push({ x: x3, y: h, z: z3, s: sc }); pineCrowns.push({ x: x3, y: h, z: z3, s: sc }); }
+ else { oakTrunks.push({ x: x3, y: h, z: z3, s: sc }); oakCrowns.push({ x: x3, y: h, z: z3, s: sc }); }
+ }
+
+ if (isDanubeMap) {
+ for (var g = 0; g < 220; g++) {
+ var gx = 1275 + hash2(g * 4.3, 1.7) * 195, gy = 765 + hash2(2.9, g * 5.1) * 185;
+ if (distToRiverSeg(gx, gy) < 54) continue;
+ var gh = getTerrainHeight(gx, gy), gsc = 0.9 + hash2(g, 8.2) * 0.85;
+ oakTrunks.push({ x: to3DX(gx), y: gh, z: to3DZ(gy), s: gsc });
+ oakCrowns.push({ x: to3DX(gx), y: gh, z: to3DZ(gy), s: gsc });
+ }
+ for (var w = 2; w < waypoints.length - 1; w++) {
+ var wp = waypoints[w]; if (wp.x < 1160) continue;
+ var nxt = waypoints[Math.min(waypoints.length - 1, w + 1)];
+ var a = Math.atan2(nxt.y - wp.y, nxt.x - wp.x), nx = -Math.sin(a), ny = Math.cos(a);
+ [-1, 1].forEach(function (side) {
+ for (var r = 0; r < 6; r++) {
+ var rx = wp.x + nx * side * (46 + (r % 3) * 5) + (hash2(w * 7 + r, side + 4) - 0.5) * 20;
+ var ry = wp.y + ny * side * (46 + (r % 3) * 5) + (hash2(side + 9, w * 5 + r) - 0.5) * 20;
+ var rh = Math.max(0.0, getTerrainHeight(rx, ry)); if (rh > 2.8) continue;
+ reedItems.push({ x: to3DX(rx), y: rh, z: to3DZ(ry), s: 0.8 + hash2(w, r) * 0.65, rot: (hash2(r, w) - 0.5) * 0.3 });
+ }
+ });
+ }
+ }
+
+ var dummy = new THREE.Object3D();
+ function makeInstanced(list, geo, mat, yOff, scaleYMult, castSh) {
+ if (list.length === 0) return;
+ var im = new THREE.InstancedMesh(geo, mat, list.length);
+ im.castShadow = !!castSh; im.receiveShadow = true;
+ for (var i = 0; i < list.length; i++) {
+ var it = list[i];
+ dummy.position.set(it.x, it.y + yOff * it.s, it.z);
+ dummy.rotation.set(0, (i * 1.618) % 6.28, it.rot || 0);
+ dummy.scale.set(it.s, it.s * (scaleYMult || 1), it.s);
+ dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+ }
+ im.instanceMatrix.needsUpdate = true; worldGroup.add(im);
+ }
+ makeInstanced(pineTrunks, new THREE.CylinderGeometry(0.28, 0.44, 2.2, 5), MAT.woodDark, 1.0, 1, false);
+ makeInstanced(pineCrowns, new THREE.ConeGeometry(2.1, 6.2, 6), MAT.pine, 4.3, 1, true);
+ makeInstanced(oakTrunks, new THREE.CylinderGeometry(0.32, 0.5, 2.4, 5), MAT.woodDark, 1.1, 1, false);
+ makeInstanced(oakCrowns, new THREE.DodecahedronGeometry(2.4, 0), MAT.oak, 3.8, 0.92, true);
+ makeInstanced(reedItems, new THREE.CylinderGeometry(0.09, 0.16, 3.0, 4), MAT.reed, 1.3, 1, false);
+ }
+
+ function build3DClouds() {
+ clouds = [];
+ var cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: 0.0, transparent: true, opacity: 0.84 });
+ var sphereG = new THREE.SphereGeometry(1, 8, 7);
+ for (var i = 0; i < 16; i++) {
+ var cg = new THREE.Group(), puffs = 3 + (i % 3);
+ for (var p = 0; p < puffs; p++) {
+ var m = new THREE.Mesh(sphereG, cloudMat);
+ var sc = 5.0 + (p === 1 ? 2.8 : 0) + Math.random() * 2.2;
+ m.scale.set(sc * 1.45, sc * 0.62, sc); m.position.set((p - 1) * 5.6, (p % 2) * 1.4, (Math.random() - 0.5) * 3.2);
+ cg.add(m);
+ }
+ cg.position.set((Math.random() - 0.5) * WORLD_W * SCALE_3D * 1.3, 62 + Math.random() * 28, (Math.random() - 0.5) * WORLD_H * SCALE_3D * 1.3);
+ worldGroup.add(cg); clouds.push({ obj: cg, speed: 1.3 + Math.random() * 1.6 });
+ }
+ }
+
+ // --- VÍZI AKADÁLYOK ---
+ function makeWhirlpoolTexture() {
+ var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+ var g = c.getContext('2d');
+ var bg = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+ bg.addColorStop(0, 'rgba(6, 28, 56, 0.92)'); bg.addColorStop(0.45, 'rgba(14, 72, 122, 0.72)');
+ bg.addColorStop(0.85, 'rgba(56, 189, 248, 0.28)'); bg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+ g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+ g.strokeStyle = 'rgba(224, 242, 254, 0.85)'; g.lineCap = 'round';
+ for (var arm = 0; arm < 4; arm++) {
+ var startA = (arm / 4) * Math.PI * 2; g.beginPath();
+ for (var t = 0; t <= 26; t++) {
+ var frac = t / 26, r = 6 + frac * 50, ang = startA + frac * 3.8;
+ var px = 64 + Math.cos(ang) * r, py = 64 + Math.sin(ang) * r;
+ if (t === 0) g.moveTo(px, py); else g.lineTo(px, py);
+ }
+ g.lineWidth = 3.2; g.stroke();
+ }
+ return new THREE.CanvasTexture(c);
+ }
+
+ function buildRiverHazards() {
+ riverHazards = []; if (waypoints.length < 10) return;
+ var whirlTex = makeWhirlpoolTexture();
+ var sandMat = new THREE.MeshStandardMaterial({ color: 0xd9c28c, roughness: 0.95 });
+ var wetSandM = new THREE.MeshStandardMaterial({ color: 0xb2965a, roughness: 0.65 });
+ var foamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42 });
+
+ var count = Math.min(14, Math.max(7, Math.floor(waypoints.length / 4)));
+ for (var i = 0; i < count; i++) {
+ var wpIdx = Math.floor(3 + ((i + 0.5) / count) * (waypoints.length - 6));
+ var cur = waypoints[wpIdx], nxt = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(nxt.y - cur.y, nxt.x - cur.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var sideSign = (i % 2 === 0) ? -1 : 1, offset = sideSign * (14 + (i % 3) * 5);
+ var hx = cur.x + nx * offset, hy = cur.y + ny * offset;
+
+ var isWhirlpool = (i % 2 === 1);
+ if (isDanubeMap) {
+ var cName = cur.city || '';
+ if (cName.indexOf('Regensburg') !== -1 || cName.indexOf('Strudengau') !== -1 || cName.indexOf('Schlögen') !== -1 || cName.indexOf('Visegrád') !== -1) isWhirlpool = true;
+ else if (cName.indexOf('Szigetköz') !== -1 || cName.indexOf('Dunaföldvár') !== -1 || cName.indexOf('Komárom') !== -1) isWhirlpool = false;
+ }
+ var h3x = to3DX(hx), h3z = to3DZ(hy);
+ if (isWhirlpool) {
+ var wg = new THREE.Group(); wg.position.set(h3x, 0.14, h3z);
+ var disc = new THREE.Mesh(new THREE.CircleGeometry(7.0, 20), new THREE.MeshBasicMaterial({ map: whirlTex, transparent: true, depthWrite: false }));
+ disc.rotation.x = -Math.PI / 2; wg.add(disc);
+ var innerRing = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.3, 14), new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+ innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.04; wg.add(innerRing);
+ worldGroup.add(wg);
+ riverHazards.push({ type: 'whirlpool', x: hx, y: hy, radius: 31, spinDir: sideSign, mesh: wg, disc: disc, ring: innerRing });
+ } else {
+ var sg = new THREE.Group(); sg.position.set(h3x, 0.06, h3z); sg.rotation.y = -ang + (i * 0.4);
+ var rim = new THREE.Mesh(new THREE.CircleGeometry(6.6, 16), foamMat); rim.rotation.x = -Math.PI / 2; rim.scale.set(1.3, 0.82, 1); rim.position.y = 0.05; sg.add(rim);
+ var baseBank = new THREE.Mesh(new THREE.SphereGeometry(5.4, 12, 8), wetSandM); baseBank.scale.set(1.28, 0.14, 0.8); baseBank.position.y = 0.02; sg.add(baseBank);
+ var topBank = new THREE.Mesh(new THREE.SphereGeometry(3.6, 10, 7), sandMat); topBank.scale.set(1.25, 0.24, 0.72); topBank.position.set(0.3, 0.22, 0); sg.add(topBank);
+ for (var rk = 0; rk < 3; rk++) {
+ var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6 + rk * 0.18, 1), MAT.stoneDark);
+ rock.scale.set(1.2, 0.7, 1); rock.position.set(-1.4 + rk * 1.3, 0.62, (rk % 2 === 0 ? 0.8 : -0.7)); sg.add(rock);
+ }
+ for (var rd = 0; rd < 5; rd++) {
+ var stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 2.2, 4), MAT.reed);
+ stalk.position.set(-1.8 + rd * 0.7, 1.0, -0.9 + (rd % 2) * 1.5); stalk.rotation.z = (rd - 2) * 0.11; sg.add(stalk);
+ }
+ setShadows(sg, true, true); worldGroup.add(sg);
+ riverHazards.push({ type: 'sandbar', x: hx, y: hy, radius: 28, mesh: sg });
+ }
+ }
+ }
+
+ // =========================================================
+ // 18. SZÁZADI NEVEZETESSÉGEK (TERMÉSZETES DOMBTALAPZATOKKAL)
+ // =========================================================
+ function groundObj(obj, wx, wy, sink) {
+ var h = Math.max(0.75, getTerrainHeight(wx, wy) - (sink || 0.35));
+ obj.position.set(to3DX(wx), h, to3DZ(wy));
+ setShadows(obj, true, true);
+ worldGroup.add(obj);
+ }
+ function placeCustomLandmark(key, wx, wy, ang) {
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ addNaturalMound(g, 20, 16, MAT.hillGrass);
+ g.add(customLandmarks[key].group.clone(true));
+ groundObj(g, wx, wy, 0.3);
+ return { bx: wx, by: wy };
+ }
+
+ function buildUlm18c(wx, wy, ang) {
+ if (customLandmarks.ulm) return placeCustomLandmark('ulm', wx, wy, ang);
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ addNaturalMound(g, 32, 20, MAT.hillGrass);
+ var wall = new THREE.Mesh(new THREE.BoxGeometry(32, 4.2, 1.8), MAT.stone); wall.position.set(0, 2.1, 8.8); g.add(wall);
+ var mt = new THREE.Group(); mt.position.set(-10, 0, 8.8); mt.rotation.z = 0.08;
+ var mtBody = new THREE.Mesh(new THREE.BoxGeometry(3.2, 11.8, 3.2), MAT.brick); mtBody.position.y = 5.9; mt.add(mtBody);
+ var mtRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 4.4, 4), MAT.roofRed); mtRoof.position.y = 13.9; mtRoof.rotation.y = Math.PI / 4; mt.add(mtRoof);
+ g.add(mt);
+ [4, 11].forEach(function (hx, i) {
+ var h = new THREE.Mesh(new THREE.BoxGeometry(4.4, 4.2, 4.0), MAT.stoneLight); h.position.set(hx, 2.1, 5.6); g.add(h);
+ var hr = new THREE.Mesh(new THREE.ConeGeometry(3.5, 3.2, 4), MAT.roofRed); hr.position.set(hx, 5.7, 5.6); hr.rotation.y = Math.PI / 4; g.add(hr);
+ var beam = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.38, 4.15), MAT.woodDark); beam.position.set(hx, 2.5 + i * 0.2, 5.6); g.add(beam);
+ });
+ var nave = new THREE.Mesh(new THREE.BoxGeometry(14.5, 7.8, 7.8), MAT.brick); nave.position.set(2.5, 3.9, -2.0); g.add(nave);
+ var rL = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.45, 5.4), MAT.roofRed); rL.position.set(2.5, 9.4, -4.0); rL.rotation.x = -0.68; g.add(rL);
+ var rR = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.45, 5.4), MAT.roofRed); rR.position.set(2.5, 9.4, 0.0); rR.rotation.x = 0.68; g.add(rR);
+ var t1 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 15.8, 5.8), MAT.stone); t1.position.set(-5.8, 7.9, -2.0); g.add(t1);
+ var tCap = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.0, 6.2), MAT.stone); tCap.position.set(-5.8, 16.2, -2.0); g.add(tCap);
+ var tempRoof = new THREE.Mesh(new THREE.ConeGeometry(3.2, 2.2, 4), MAT.roofRed); tempRoof.position.set(-5.8, 17.7, -2.0); tempRoof.rotation.y = Math.PI / 4; g.add(tempRoof);
+ groundObj(g, wx, wy, 0.4);
+ return { bx: wx, by: wy };
+ }
+
+ // 2. WELTENBURG: Lekerekített, természetes mészkő sziklaalakzatok
+ function buildWeltenburgGorge(wpIdx) {
+ for (var i = Math.max(2, wpIdx - 2); i <= Math.min(waypoints.length - 3, wpIdx + 2); i++) {
+ var cur = waypoints[i], nxt = waypoints[Math.min(waypoints.length - 1, i + 1)];
+ var a = Math.atan2(nxt.y - cur.y, nxt.x - cur.x), nx = -Math.sin(a), ny = Math.cos(a);
+ [-1, 1].forEach(function (side) {
+ if (i === wpIdx && side === 1) return;
+ var cx = cur.x + nx * side * 76, cy = cur.y + ny * side * 76;
+ var rock = makeOrganicRock(10.5, 11.5 + (i % 3) * 2.5, 9.5, MAT.lime, i * 3.1 + side);
+ rock.position.set(to3DX(cx), getTerrainHeight(cx, cy) - 1.5, to3DZ(cy));
+ worldGroup.add(rock);
+ });
+ }
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx2 = -Math.sin(ang), ny2 = Math.cos(ang);
+ var ax = p.x + nx2 * 80, ay = p.y + ny2 * 80;
+ if (customLandmarks.weltenburg) return placeCustomLandmark('weltenburg', ax, ay, ang);
+
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ addNaturalMound(g, 16, 11, MAT.hillGrass);
+ var court = new THREE.Mesh(new THREE.BoxGeometry(15, 4.4, 9.5), MAT.ochre); court.position.y = 2.2; g.add(court);
+ var cRoof = new THREE.Mesh(new THREE.BoxGeometry(15.4, 1.2, 9.9), MAT.roofRed); cRoof.position.y = 4.9; g.add(cRoof);
+ var tower = new THREE.Mesh(new THREE.BoxGeometry(2.8, 12.8, 2.8), MAT.ochre); tower.position.set(-4.2, 6.4, -2.5); g.add(tower);
+ var onion = new THREE.Mesh(new THREE.SphereGeometry(1.7, 12, 10), MAT.copper); onion.scale.set(1, 1.38, 1); onion.position.set(-4.2, 14.0, -2.5); g.add(onion);
+ groundObj(g, ax, ay, 0.5);
+ return { bx: ax, by: ay };
+ }
+
+ function buildRegensburgScene(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+
+ var br = new THREE.Group(); br.position.set(to3DX(p.x), 0, to3DZ(p.y)); br.rotation.y = -ang;
+ [-15.5, -10.2, 10.2, 15.5].forEach(function (zPos) {
+ var pier = new THREE.Mesh(new THREE.BoxGeometry(3.0, 10.5, 2.2), MAT.stoneDark); pier.position.set(0, 3.6, zPos); br.add(pier);
+ });
+ var deck = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.4, 40), MAT.stone); deck.position.set(0, 8.8, 0); br.add(deck);
+ var bTow = new THREE.Mesh(new THREE.BoxGeometry(4.2, 14.5, 4.2), MAT.stone); bTow.position.set(0, 7.2, 17.5); br.add(bTow);
+ var bCap = new THREE.Mesh(new THREE.ConeGeometry(3.2, 4.5, 4), MAT.roofRed); bCap.position.set(0, 16.5, 17.5); bCap.rotation.y = Math.PI / 4; br.add(bCap);
+ setShadows(br, true, true); worldGroup.add(br);
+
+ var rx = p.x + nx * 92, ry = p.y + ny * 92;
+ if (customLandmarks.regensburg) return placeCustomLandmark('regensburg', rx, ry, ang);
+
+ var cg = new THREE.Group(); cg.rotation.y = -ang;
+ addNaturalMound(cg, 24, 15, MAT.hillGrass);
+ var salz = new THREE.Mesh(new THREE.BoxGeometry(10.5, 4.5, 6.5), MAT.stoneLight); salz.position.set(-7.5, 2.25, -4); cg.add(salz);
+ var sRoof = new THREE.Mesh(new THREE.ConeGeometry(6.8, 4.2, 4), MAT.roofRed); sRoof.scale.set(1.2, 1, 0.8); sRoof.position.set(-7.5, 6.6, -4); sRoof.rotation.y = Math.PI / 4; cg.add(sRoof);
+ var cath = new THREE.Mesh(new THREE.BoxGeometry(12, 8.2, 7.2), MAT.stone); cath.position.set(5, 4.1, 2); cg.add(cath);
+ [-2.5, 2.5].forEach(function (tz) {
+ var t = new THREE.Mesh(new THREE.BoxGeometry(2.8, 17, 2.8), MAT.stone); t.position.set(-1.2, 8.5, 2 + tz); cg.add(t);
+ var sp = new THREE.Mesh(new THREE.ConeGeometry(1.9, 8.5, 4), MAT.stone); sp.position.set(-1.2, 21.2, 2 + tz); sp.rotation.y = Math.PI / 4; cg.add(sp);
+ });
+ groundObj(cg, rx, ry, 0.4);
+ return { bx: rx, by: ry };
+ }
+
+ function buildPassauScene(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+
+ var innStrip = new THREE.Mesh(new THREE.PlaneGeometry(11, 56), new THREE.MeshStandardMaterial({ color: 0x3eb489, roughness: 0.25, metalness: 0.15, transparent: true, opacity: 0.84 }));
+ innStrip.rotation.x = -Math.PI / 2; innStrip.rotation.z = ang + 0.55;
+ innStrip.position.set(to3DX(p.x + nx * 36 - Math.cos(ang) * 14), 0.08, to3DZ(p.y + ny * 36 - Math.sin(ang) * 14)); worldGroup.add(innStrip);
+
+ var ilzStrip = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 48), new THREE.MeshStandardMaterial({ color: 0x162d42, roughness: 0.3, metalness: 0.15, transparent: true, opacity: 0.88 }));
+ ilzStrip.rotation.x = -Math.PI / 2; ilzStrip.rotation.z = ang - 0.15;
+ ilzStrip.position.set(to3DX(p.x - nx * 32), 0.08, to3DZ(p.y - ny * 32)); worldGroup.add(ilzStrip);
+
+ var lx = p.x - nx * 86, ly = p.y - ny * 86;
+ var fort = new THREE.Group(); fort.rotation.y = -ang;
+ addNaturalMound(fort, 16, 10, MAT.rockSlope);
+ var fWall = new THREE.Mesh(new THREE.BoxGeometry(14.5, 5.5, 8.5), MAT.stoneLight); fWall.position.y = 2.75; fort.add(fWall);
+ var fRoof = new THREE.Mesh(new THREE.BoxGeometry(14.9, 1.3, 8.9), MAT.roofRed); fRoof.position.y = 6.0; fort.add(fRoof);
+ groundObj(fort, lx, ly, 0.3);
+
+ var rx = p.x + nx * 84, ry = p.y + ny * 84;
+ if (customLandmarks.passau) return placeCustomLandmark('passau', rx, ry, ang);
+
+ var dom = new THREE.Group(); dom.rotation.y = -ang;
+ addNaturalMound(dom, 16, 10, MAT.hillGrass);
+ var nave = new THREE.Mesh(new THREE.BoxGeometry(14, 6.8, 8.5), MAT.stoneLight); nave.position.y = 3.4; dom.add(nave);
+ var dome = new THREE.Mesh(new THREE.SphereGeometry(3.6, 14, 12), MAT.copper); dome.position.set(2.2, 8.6, 0); dom.add(dome);
+ [-3.0, 3.0].forEach(function (tz) {
+ var t = new THREE.Mesh(new THREE.BoxGeometry(2.4, 12.5, 2.4), MAT.stoneLight); t.position.set(-5.2, 6.25, tz); dom.add(t);
+ var o = new THREE.Mesh(new THREE.SphereGeometry(1.55, 12, 10), MAT.copper); o.scale.set(1, 1.45, 1); o.position.set(-5.2, 13.8, tz); dom.add(o);
+ });
+ groundObj(dom, rx, ry, 0.4);
+ return { bx: rx, by: ry };
+ }
+
+ function buildSchlogenLoop(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var vx = p.x + nx * 72, vy = p.y + ny * 72;
+ buildSmokingVillage(vx, vy, ang);
+ return { bx: vx, by: vy };
+ }
+
+ // 6. STRUDENGAU: Organikus sziklafalak + Greinburg
+ function buildStrudengauGorge(wpIdx) {
+ var mc = document.createElement('canvas'); mc.width = 64; mc.height = 64;
+ var mg = mc.getContext('2d');
+ var mGrd = mg.createRadialGradient(32, 32, 4, 32, 32, 30);
+ mGrd.addColorStop(0, 'rgba(240, 249, 255, 0.48)'); mGrd.addColorStop(1, 'rgba(240, 249, 255, 0)');
+ mg.fillStyle = mGrd; mg.fillRect(0, 0, 64, 64);
+ var mistMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(mc), transparent: true, opacity: 0.5 });
+
+ for (var i = Math.max(2, wpIdx - 2); i <= Math.min(waypoints.length - 3, wpIdx + 2); i++) {
+ var cur = waypoints[i], nxt = waypoints[Math.min(waypoints.length - 1, i + 1)];
+ var a = Math.atan2(nxt.y - cur.y, nxt.x - cur.x), nx = -Math.sin(a), ny = Math.cos(a);
+ [-1, 1].forEach(function (side) {
+ var cx = cur.x + nx * side * 78, cy = cur.y + ny * side * 78;
+ var rock = makeOrganicRock(9.5, 11.0 + (i % 3) * 2.0, 9.0, MAT.rockSlope, i * 4.7 + side);
+ rock.position.set(to3DX(cx), getTerrainHeight(cx, cy) - 1.5, to3DZ(cy));
+ worldGroup.add(rock);
+ });
+ var mist = new THREE.Sprite(mistMat); mist.scale.set(24, 9, 1);
+ mist.position.set(to3DX(cur.x), 6.2 + (i % 3) * 2.8, to3DZ(cur.y));
+ worldGroup.add(mist); mistPlanes.push({ obj: mist, baseX: mist.position.x, phase: i * 1.4 });
+ }
+
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx2 = -Math.sin(ang), ny2 = Math.cos(ang);
+ var gx = p.x - nx2 * 90, gy = p.y - ny2 * 90;
+ if (customLandmarks.strudengau) return placeCustomLandmark('strudengau', gx, gy, ang);
+
+ var cg = new THREE.Group(); cg.rotation.y = -ang;
+ addNaturalMound(cg, 14, 10, MAT.rockSlope);
+ var keep = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.8, 7.5), MAT.stoneLight); keep.position.y = 2.9; cg.add(keep);
+ var roof = new THREE.Mesh(new THREE.BoxGeometry(11, 1.4, 8), MAT.roofRed); roof.position.y = 6.3; cg.add(roof);
+ var tow = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.0, 10.2, 8), MAT.stone); tow.position.set(-4.2, 5.1, 2.2); cg.add(tow);
+ groundObj(cg, gx, gy, 0.25);
+ return { bx: gx, by: gy };
+ }
+
+ // 7. WACHAU: Melk + ívelt szőlőteraszos Dürnstein
+ function buildWachauScene(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+
+ var mx = p.x + nx * 86, my = p.y + ny * 86;
+ if (customLandmarks.wachau) {
+ placeCustomLandmark('wachau', mx, my, ang);
+ } else {
+ var melk = new THREE.Group(); melk.rotation.y = -ang;
+ addNaturalMound(melk, 20, 13, MAT.rockSlope);
+ var wing = new THREE.Mesh(new THREE.BoxGeometry(18.5, 5.6, 10.5), MAT.ochre); wing.position.y = 2.8; melk.add(wing);
+ var wRoof = new THREE.Mesh(new THREE.BoxGeometry(18.9, 1.3, 10.9), MAT.roofRed); wRoof.position.y = 6.1; melk.add(wRoof);
+ var dome = new THREE.Mesh(new THREE.SphereGeometry(3.6, 14, 12), MAT.copper); dome.scale.set(1, 1.28, 1); dome.position.set(2.0, 8.5, 0); melk.add(dome);
+ [-2.6, 2.6].forEach(function (tz) {
+ var tw = new THREE.Mesh(new THREE.BoxGeometry(2.1, 9.8, 2.1), MAT.ochre); tw.position.set(-5.8, 7.2, tz); melk.add(tw);
+ var on = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 10), MAT.copper); on.scale.set(1, 1.5, 1); on.position.set(-5.8, 13.0, tz); melk.add(on);
+ });
+ groundObj(melk, mx, my, 0.25);
+ }
+
+ var p2 = waypoints[Math.min(waypoints.length - 2, wpIdx + 2)];
+ var dx = p2.x - nx * 84, dy = p2.y - ny * 84;
+ var durn = new THREE.Group(); durn.rotation.y = -ang;
+ addNaturalMound(durn, 18, 14, MAT.hillGrass);
+ // Lekerekített, természetes szőlőterasz-dombok kockák helyett
+ for (var s = 0; s < 3; s++) {
+ var ter = new THREE.Mesh(new THREE.CylinderGeometry(8.5 - s * 1.8, 10.2 - s * 1.8, 1.6, 14), MAT.vine);
+ ter.scale.set(1.25, 1, 0.72);
+ ter.position.set(0, 0.8 + s * 1.5, -3.8 - s * 1.4); durn.add(ter);
+ }
+ var church = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.8, 5.2), MAT.stoneLight); church.position.set(0, 2.4, 2.4); durn.add(church);
+ var blueTow = new THREE.Mesh(new THREE.BoxGeometry(2.7, 13.8, 2.7), MAT.blueTower); blueTow.position.set(0, 6.9, 2.4); durn.add(blueTow);
+ var whiteBand = new THREE.Mesh(new THREE.BoxGeometry(2.9, 2.2, 2.9), MAT.stoneLight); whiteBand.position.set(0, 9.8, 2.4); durn.add(whiteBand);
+ var dSpire = new THREE.Mesh(new THREE.ConeGeometry(1.9, 4.2, 8), MAT.blueTower); dSpire.position.set(0, 15.8, 2.4); durn.add(dSpire);
+ groundObj(durn, dx, dy, 0.4);
+ return { bx: mx, by: my };
+ }
+
+ function buildVienna18c(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var vx = p.x + nx * 88, vy = p.y + ny * 88;
+ if (customLandmarks.vienna) return placeCustomLandmark('vienna', vx, vy, ang);
+
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ addNaturalMound(g, 20, 17, MAT.hillGrass);
+ var nave = new THREE.Mesh(new THREE.BoxGeometry(15, 7.2, 8.2), MAT.stone); nave.position.set(0, 3.6, 3.5); g.add(nave);
+ var rL = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.5, 6.0), MAT.roofGreen); rL.position.set(0, 9.2, 1.3); rL.rotation.x = -0.78; g.add(rL);
+ var rR = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.5, 6.0), MAT.roofGreen); rR.position.set(0, 9.2, 5.7); rR.rotation.x = 0.78; g.add(rR);
+ var stTow = new THREE.Mesh(new THREE.BoxGeometry(3.8, 17, 3.8), MAT.stone); stTow.position.set(2.5, 8.5, 8.5); g.add(stTow);
+ var stSpire = new THREE.Mesh(new THREE.ConeGeometry(2.5, 13.5, 8), MAT.stone); stSpire.position.set(2.5, 23.6, 8.5); g.add(stSpire);
+ var dock = new THREE.Mesh(new THREE.BoxGeometry(14, 0.9, 4.5), MAT.woodDark); dock.position.set(-2, 0.45, -7.2); g.add(dock);
+ var office = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.8, 4.8), MAT.stoneLight); office.position.set(-2, 2.3, -4.2); g.add(office);
+ var oRoof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 2.6, 4), MAT.roofRed); oRoof.position.set(-2, 5.4, -4.2); oRoof.rotation.y = Math.PI / 4; g.add(oRoof);
+ var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 6.5, 6), MAT.woodDark); pole.position.set(-7.5, 3.25, -7.2); g.add(pole);
+ var banner = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8), MAT.gold); banner.position.set(-6.0, 5.6, -7.2); g.add(banner);
+ groundObj(g, vx, vy, 0.4);
+ return { bx: vx, by: vy };
+ }
+
+ function buildDevenyPozsony(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+
+ var pUp = waypoints[Math.max(0, wpIdx - 2)];
+ var dx = pUp.x - nx * 84, dy = pUp.y - ny * 84;
+ var dev = new THREE.Group(); dev.rotation.y = -ang;
+ var crag = makeOrganicRock(11.5, 11.0, 10.5, MAT.rockSlope, 9.2); crag.position.y = 3.5; dev.add(crag);
+ var dKeep = new THREE.Mesh(new THREE.BoxGeometry(7.2, 5.0, 5.6), MAT.stoneLight); dKeep.position.y = 12.2; dev.add(dKeep);
+ var dRoof = new THREE.Mesh(new THREE.ConeGeometry(5.8, 3.2, 4), MAT.roofRed); dRoof.position.y = 16.2; dRoof.rotation.y = Math.PI / 4; dev.add(dRoof);
+ var maidenTow = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 7.5, 8), MAT.stone); maidenTow.position.set(-4.5, 7.8, 4.2); dev.add(maidenTow);
+ var mCap = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.6, 8), MAT.roofRed); mCap.position.set(-4.5, 12.8, 4.2); dev.add(mCap);
+ groundObj(dev, dx, dy, 1.0);
+
+ var bx = p.x - nx * 88, by = p.y - ny * 88;
+ if (customLandmarks.deveny_pozsony) return placeCustomLandmark('deveny_pozsony', bx, by, ang);
+
+ var poz = new THREE.Group(); poz.rotation.y = -ang;
+ var hill = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 18.5, 8.2, 16), MAT.hillGrass); hill.position.y = 1.6; poz.add(hill);
+ var main = new THREE.Mesh(new THREE.BoxGeometry(13.2, 6.0, 11.0), MAT.stoneLight); main.position.y = 8.4; poz.add(main);
+ var mRoof = new THREE.Mesh(new THREE.BoxGeometry(13.6, 1.4, 11.4), MAT.roofRed); mRoof.position.y = 12.0; poz.add(mRoof);
+ [-6.0, 6.0].forEach(function (x) {
+ [-5.0, 5.0].forEach(function (z) {
+ var tw = new THREE.Mesh(new THREE.BoxGeometry(2.5, 11.0, 2.5), MAT.stoneLight); tw.position.set(x, 10.8, z); poz.add(tw);
+ var tp = new THREE.Mesh(new THREE.ConeGeometry(2.0, 3.5, 4), MAT.roofRed); tp.position.set(x, 18.0, z); tp.rotation.y = Math.PI / 4; poz.add(tp);
+ });
+ });
+ groundObj(poz, bx, by, 1.0);
+ return { bx: bx, by: by };
+ }
+
+ function buildWaterMill(wx, wy, ang) {
+ var g = new THREE.Group(); g.position.set(to3DX(wx), 0.05, to3DZ(wy)); g.rotation.y = -ang;
+ var hullBig = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.1, 2.8), MAT.woodDark); hullBig.position.set(0, 0.55, -1.6); g.add(hullBig);
+ var hullSm = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.9, 1.4), MAT.woodDark); hullSm.position.set(0, 0.45, 2.2); g.add(hullSm);
+ var house = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 2.6), MAT.woodLight); house.position.set(0, 2.3, -1.6); g.add(house);
+ var hRoof = new THREE.Mesh(new THREE.ConeGeometry(3.8, 2.1, 4), MAT.roofRed); hRoof.scale.set(1.25, 1, 0.78); hRoof.position.set(0, 4.6, -1.6); hRoof.rotation.y = Math.PI / 4; g.add(hRoof);
+ var wheelPivot = new THREE.Group(); wheelPivot.position.set(0, 1.65, 0.55);
+ var axle = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 3.2, 8), MAT.woodDark); axle.rotation.x = Math.PI / 2; wheelPivot.add(axle);
+ for (var k = 0; k < 8; k++) {
+ var blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.2, 1.8), MAT.woodLight);
+ blade.rotation.z = (k / 8) * Math.PI * 2; wheelPivot.add(blade);
+ }
+ g.add(wheelPivot); waterMillWheels.push(wheelPivot);
+ setShadows(g, true, true); worldGroup.add(g);
+ }
+
+ function buildSzigetkozScene(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ buildWaterMill(p.x + nx * 35, p.y + ny * 35, ang);
+ var p2 = waypoints[Math.min(waypoints.length - 2, wpIdx + 2)];
+ buildWaterMill(p2.x - nx * 35, p2.y - ny * 35, ang);
+ return { bx: p.x, by: p.y };
+ }
+
+ function buildKomaromFort(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var kx = p.x - nx * 86, ky = p.y - ny * 86;
+ if (customLandmarks.komarom) return placeCustomLandmark('komarom', kx, ky, ang);
+
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ addNaturalMound(g, 19, 19, MAT.hillGrass);
+ var center = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9.8, 3.4, 5), MAT.brick); center.position.y = 1.7; g.add(center);
+ var topGrass = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.2, 0.6, 5), MAT.oak); topGrass.position.y = 3.5; g.add(topGrass);
+ for (var i = 0; i < 5; i++) {
+ var a = (i / 5) * Math.PI * 2;
+ var bastion = new THREE.Mesh(new THREE.ConeGeometry(4.2, 3.6, 3), MAT.brick);
+ bastion.position.set(Math.cos(a) * 9.5, 1.8, Math.sin(a) * 9.5); bastion.rotation.y = -a; g.add(bastion);
+ }
+ var barracks = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.4, 5.2), MAT.stoneLight); barracks.position.y = 5.3; g.add(barracks);
+ var bRoof = new THREE.Mesh(new THREE.BoxGeometry(7.8, 1.1, 5.5), MAT.roofRed); bRoof.position.y = 7.5; g.add(bRoof);
+ groundObj(g, kx, ky, 0.45);
+ return { bx: kx, by: ky };
+ }
+
+ function buildEsztergom18c(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var ex = p.x + nx * 84, ey = p.y + ny * 84;
+ if (customLandmarks.esztergom) return placeCustomLandmark('esztergom', ex, ey, ang);
+
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ var hill = new THREE.Mesh(new THREE.CylinderGeometry(11, 19, 9.2, 16), MAT.hillGrass); hill.position.y = 2.6; g.add(hill);
+ var rampart = new THREE.Mesh(new THREE.CylinderGeometry(11.4, 12.2, 2.8, 12), MAT.stone); rampart.position.y = 7.4; g.add(rampart);
+ var ruin1 = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.2, 1.4), MAT.stone); ruin1.position.set(-2, 10.4, -5.5); g.add(ruin1);
+ var ruinTow = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.3, 6.2, 8), MAT.stone); ruinTow.position.set(5.5, 11.4, -4.0); g.add(ruinTow);
+ var ch = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.0, 4.4), MAT.stoneLight); ch.position.set(0, 10.2, 2.5); g.add(ch);
+ var chT = new THREE.Mesh(new THREE.BoxGeometry(1.8, 7.2, 1.8), MAT.stoneLight); chT.position.set(3.2, 11.9, 2.5); g.add(chT);
+ var chCap = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.6, 6), MAT.roofRed); chCap.position.set(3.2, 16.8, 2.5); g.add(chCap);
+ groundObj(g, ex, ey, 1.0);
+ return { bx: ex, by: ey };
+ }
+
+ function buildVisegradVac(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var vx = p.x + nx * 88, vy = p.y + ny * 88;
+ if (customLandmarks.visegrad) {
+ placeCustomLandmark('visegrad', vx, vy, ang);
+ } else {
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ var mtn = new THREE.Mesh(new THREE.ConeGeometry(17.5, 16, 16), MAT.hillGrass); mtn.position.y = 5.8; g.add(mtn);
+ var keep = new THREE.Mesh(new THREE.BoxGeometry(8.2, 4.2, 6.8), MAT.stone); keep.position.y = 14.0; g.add(keep);
+ var tower = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.2, 7.6, 8), MAT.stone); tower.position.set(2.2, 16.2, -1.5); g.add(tower);
+ var tRoof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 3.0, 8), MAT.roofRed); tRoof.position.set(2.2, 21.4, -1.5); g.add(tRoof);
+ var sal = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.0, 9.5, 6), MAT.stone); sal.position.set(-6.5, 3.6, -9.2); g.add(sal);
+ groundObj(g, vx, vy, 1.2);
+ }
+
+ var pVac = waypoints[Math.min(waypoints.length - 2, wpIdx + 2)];
+ var vax = pVac.x - nx * 82, vay = pVac.y - ny * 82;
+ var vacG = new THREE.Group();
+ addNaturalMound(vacG, 11, 8, MAT.hillGrass);
+ var vBody = new THREE.Mesh(new THREE.BoxGeometry(9.5, 5.2, 6.2), MAT.ochre); vBody.position.y = 2.6; vacG.add(vBody);
+ [-2.8, 2.8].forEach(function (tz) {
+ var vt = new THREE.Mesh(new THREE.BoxGeometry(2.0, 10.5, 2.0), MAT.ochre); vt.position.set(0, 5.25, tz); vacG.add(vt);
+ var vc = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.0, 6), MAT.copper); vc.position.set(0, 12.0, tz); vacG.add(vc);
+ });
+ groundObj(vacG, vax, vay, 0.4);
+ return { bx: vx, by: vy };
+ }
+
+ function buildBudaPest18c(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+
+ var pb = new THREE.Group(); pb.position.set(to3DX(p.x), 0.05, to3DZ(p.y)); pb.rotation.y = -ang;
+ [-13.5, -10.5, 10.5, 13.5].forEach(function (zPos) {
+ var pontoon = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 1.8), MAT.woodDark); pontoon.position.set(0, 0.45, zPos); pb.add(pontoon);
+ });
+ var deckL = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 8.2), MAT.woodLight); deckL.position.set(0, 1.15, -12.5); pb.add(deckL);
+ var deckR = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 8.2), MAT.woodLight); deckR.position.set(0, 1.15, 12.5); pb.add(deckR);
+ setShadows(pb, true, true); worldGroup.add(pb);
+
+ var bx = p.x + nx * 92, by = p.y + ny * 92;
+ if (customLandmarks.budapest) {
+ placeCustomLandmark('budapest', bx, by, ang);
+ } else {
+ var buda = new THREE.Group(); buda.rotation.y = -ang;
+ addNaturalMound(buda, 28, 16, MAT.hillGrass);
+ var pal = new THREE.Mesh(new THREE.BoxGeometry(15.5, 5.6, 8.2), MAT.stoneLight); pal.position.set(-7.5, 4.6, 0); buda.add(pal);
+ var pRoof = new THREE.Mesh(new THREE.BoxGeometry(15.9, 1.4, 8.6), MAT.roofRed); pRoof.position.set(-7.5, 8.0, 0); buda.add(pRoof);
+ var pDome = new THREE.Mesh(new THREE.ConeGeometry(2.8, 4.2, 8), MAT.copper); pDome.position.set(-7.5, 10.6, 0); buda.add(pDome);
+ var gHill = new THREE.Mesh(new THREE.ConeGeometry(14.0, 12.0, 16), MAT.vine); gHill.position.set(11.5, 5.0, 1.5); buda.add(gHill);
+ var chap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 2.4), MAT.stoneLight); chap.position.set(11.5, 11.4, 1.5); buda.add(chap);
+ var cSpire = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 6), MAT.roofRed); cSpire.position.set(11.5, 13.6, 1.5); buda.add(cSpire);
+ groundObj(buda, bx, by, 0.6);
+ }
+
+ var px = p.x - nx * 84, py = p.y - ny * 84;
+ var pest = new THREE.Group(); pest.rotation.y = -ang;
+ addNaturalMound(pest, 22, 12, MAT.hillGrass);
+ var pCh = new THREE.Mesh(new THREE.BoxGeometry(8.5, 5.0, 5.6), MAT.stoneLight); pCh.position.set(0, 2.5, 0); pest.add(pCh);
+ var pTow = new THREE.Mesh(new THREE.BoxGeometry(2.2, 11.2, 2.2), MAT.stoneLight); pTow.position.set(-3.2, 5.6, 0); pest.add(pTow);
+ var pCap = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.2, 6), MAT.copper); pCap.position.set(-3.2, 12.6, 0); pest.add(pCap);
+ [-10, 8].forEach(function (hx) {
+ var h = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.2, 4.2), MAT.ochre); h.position.set(hx, 1.6, 2.0); pest.add(h);
+ var hr = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.0, 4.5), MAT.roofRed); hr.position.set(hx, 3.6, 2.0); pest.add(hr);
+ });
+ groundObj(pest, px, py, 0.4);
+ return { bx: bx, by: by };
+ }
+
+ function buildDunafoldvarLoess(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.min(waypoints.length - 1, wpIdx + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var doorM = new THREE.MeshBasicMaterial({ color: 0x2b1b0e });
+
+ for (var i = Math.max(2, wpIdx - 2); i <= Math.min(waypoints.length - 3, wpIdx + 2); i++) {
+ var cur = waypoints[i], lx = cur.x + nx * 64, ly = cur.y + ny * 64;
+ var lg = new THREE.Group(); lg.rotation.y = -ang;
+ [-4.2, 4.2].forEach(function (px) {
+ var ph = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.9, 2.5), MAT.stoneLight); ph.position.set(px, 1.45, 0); lg.add(ph);
+ var pr = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.8, 4), MAT.roofRed); pr.position.set(px, 3.7, 0); pr.rotation.y = Math.PI / 4; lg.add(pr);
+ var dr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.2), doorM); dr.position.set(px, 0.9, -1.3); lg.add(dr);
+ });
+ groundObj(lg, lx, ly, 0.4);
+ }
+
+ var tx = p.x + nx * 84, ty = p.y + ny * 84;
+ if (customLandmarks.dunafoldvar) {
+ placeCustomLandmark('dunafoldvar', tx, ty, ang);
+ } else {
+ var ct = new THREE.Group();
+ addNaturalMound(ct, 7, 7, MAT.hillGrass);
+ var cBody = new THREE.Mesh(new THREE.BoxGeometry(4.8, 11.2, 4.8), MAT.stone); cBody.position.y = 5.6; ct.add(cBody);
+ var cRoof = new THREE.Mesh(new THREE.ConeGeometry(3.7, 3.5, 4), MAT.roofRed); cRoof.position.y = 12.9; cRoof.rotation.y = Math.PI / 4; ct.add(cRoof);
+ groundObj(ct, tx, ty, 0.35);
+ }
+
+ buildWaterMill(p.x - nx * 35, p.y - ny * 35, ang);
+ return { bx: tx, by: ty };
+ }
+
+ function buildMohacsGemencScene(wpIdx) {
+ var p = waypoints[wpIdx], pn = waypoints[Math.max(0, wpIdx - 1)];
+ var ang = Math.atan2(p.y - pn.y, p.x - pn.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var hx = p.x + nx * 82, hy = p.y + ny * 82;
+ if (customLandmarks.mohacs) return placeCustomLandmark('mohacs', hx, hy, ang);
+
+ var camp = new THREE.Group(); camp.rotation.y = -ang;
+ var stripeM = new THREE.MeshStandardMaterial({ map: makeUlmerHullStripeTexture(), roughness: 0.78 });
+ var halfHull = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.9, 2.9), [MAT.woodDark, MAT.woodDark, MAT.woodLight, MAT.woodDark, stripeM, stripeM]);
+ halfHull.position.set(-7.5, 0.55, -7.8); halfHull.rotation.y = 0.35; camp.add(halfHull);
+ for (var pl = 0; pl < 4; pl++) {
+ var plank = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 1.4), MAT.woodLight);
+ plank.position.set(-0.5, 0.2 + pl * 0.28, -6.5); plank.rotation.y = (pl % 2 === 0 ? 0.08 : -0.06); camp.add(plank);
+ }
+ [[-4, 3.5], [3, 4.5], [9, 2.0]].forEach(function (pos) {
+ var tent = new THREE.Mesh(new THREE.ConeGeometry(2.6, 3.2, 4), MAT.canvas);
+ tent.position.set(pos[0], 1.6, pos[1]); tent.rotation.y = Math.PI / 4; camp.add(tent);
+ });
+ var fireLogs = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.4, 6), MAT.woodDark); fireLogs.position.set(2.5, 0.2, -1.0); camp.add(fireLogs);
+ var flame = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.4, 6), new THREE.MeshBasicMaterial({ color: 0xff8c1a }));
+ flame.position.set(2.5, 1.35, -1.0); camp.add(flame); campfireFlames.push(flame);
+ var fireLight = new THREE.PointLight(0xff8c33, 2.2, 32); fireLight.position.set(2.5, 2.6, -1.0); camp.add(fireLight);
+
+ [[-10, 6.5], [8, -4.5]].forEach(function (wp, idx) {
+ var wg = new THREE.Group(); wg.position.set(wp[0], 0, wp[1]); wg.rotation.y = idx === 0 ? 0.5 : -0.4;
+ var bed = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.7, 2.2), MAT.woodDark); bed.position.y = 1.05; wg.add(bed);
+ var cover = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 4.2, 8, 1, false, 0, Math.PI), MAT.canvas);
+ cover.rotation.z = Math.PI / 2; cover.rotation.x = Math.PI / 2; cover.position.set(0, 1.4, 0); wg.add(cover);
+ [-1.4, 1.4].forEach(function (wx) {
+ [-1.15, 1.15].forEach(function (wz) {
+ var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.2, 8), MAT.woodDark);
+ wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.65, wz); wg.add(wh);
+ });
+ });
+ camp.add(wg);
+ });
+ groundObj(camp, hx, hy, 0.25);
+ return { bx: hx, by: hy };
+ }
+
+ function buildSmokingVillage(wx, wy, ang) {
+ var g = new THREE.Group(); g.rotation.y = -ang;
+ var hBase = Math.max(0.7, getTerrainHeight(wx, wy) - 0.35);
+ g.position.set(to3DX(wx), hBase, to3DZ(wy));
+ var offsets = [{ x: -5, z: -2, s: 1.0 }, { x: 1, z: 2.5, s: 0.85 }, { x: 6, z: -1.5, s: 1.1 }, { x: -1, z: -6, s: 0.9 }];
+ offsets.forEach(function (o, idx) {
+ var hg = new THREE.Group(); hg.position.set(o.x, 0, o.z);
+ var body = new THREE.Mesh(new THREE.BoxGeometry(3.2 * o.s, 2.2 * o.s, 2.4 * o.s), MAT.stoneLight); body.position.y = 1.1 * o.s; hg.add(body);
+ var roof = new THREE.Mesh(new THREE.ConeGeometry(2.5 * o.s, 1.9 * o.s, 4), MAT.roofRed); roof.position.y = 3.1 * o.s; roof.rotation.y = Math.PI / 4; hg.add(roof);
+ if (idx % 2 === 0) {
+ var ch = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.4, 0.45), MAT.stoneDark); ch.position.set(0.6 * o.s, 3.2 * o.s, 0.4 * o.s); hg.add(ch);
+ var cosA = Math.cos(ang), sinA = Math.sin(ang), rx = o.x + 0.6 * o.s, rz = o.z + 0.4 * o.s;
+ villageChimneys.push({ x: to3DX(wx) + rx * cosA - rz * sinA, y: hBase + 4.1 * o.s, z: to3DZ(wy) + rx * sinA + rz * cosA, timer: Math.random() * 1.2 });
+ }
+ g.add(hg);
+ });
+ setShadows(g, true, true); worldGroup.add(g);
+ }
+
+ function buildSeagulls() {
+ seagulls = [];
+ var bodyM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+ var beakM = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6 });
+ for (var i = 0; i < 10; i++) {
+ var wp = waypoints[Math.floor((i + 0.5) / 10 * waypoints.length)];
+ var g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 0.45), bodyM));
+ var beak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 4), beakM); beak.rotation.z = -Math.PI / 2; beak.position.x = 0.9; g.add(beak);
+ var wingL = new THREE.Group(); var wlMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 1.9), bodyM); wlMesh.position.z = -0.95; wingL.add(wlMesh); g.add(wingL);
+ var wingR = new THREE.Group(); var wrMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 1.9), bodyM); wrMesh.position.z = 0.95; wingR.add(wrMesh); g.add(wingR);
+ worldGroup.add(g);
+ seagulls.push({ obj: g, wingL: wingL, wingR: wingR, cx: to3DX(wp.x), cz: to3DZ(wp.y), alt: 20 + (i % 4) * 4.5, radius: 16 + (i % 3) * 8, angle: Math.random() * Math.PI * 2, speed: 0.42 + (i % 3) * 0.12, flapPhase: Math.random() * 6 });
+ }
+ }
+
+ function buildJumpingFish() {
+ jumpingFish = [];
+ var fishMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.72 });
+ for (var i = 0; i < 8; i++) {
+ var wpIdx = Math.max(2, Math.min(waypoints.length - 3, Math.floor((i + 1) / 9 * waypoints.length)));
+ var wp = waypoints[wpIdx], fg = new THREE.Group();
+ var body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), fishMat); body.scale.set(2.1, 0.75, 0.55); fg.add(body);
+ var tail = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.8, 3), fishMat); tail.rotation.z = Math.PI / 2; tail.position.x = -1.2; fg.add(tail);
+ fg.visible = false; worldGroup.add(fg);
+ jumpingFish.push({ obj: fg, baseX: to3DX(wp.x), baseZ: to3DZ(wp.y), x: to3DX(wp.x), z: to3DZ(wp.y), ang: Math.random() * Math.PI * 2, timer: 1.5 + Math.random() * 4.5, jumping: false, jumpT: 0 });
+ }
+ }
+
+ // --- RÉSZECSKÉK ---
+ function spawnWake(wx, wz, size) {
+ if (fxParticles.length > 150) return;
+ var mat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.46 });
+ var m = new THREE.Mesh(wakeGeo, mat); m.rotation.x = -Math.PI / 2; m.position.set(wx, 0.08, wz); m.scale.set(size, size, 1);
+ worldGroup.add(m); fxParticles.push({ type: 'wake', mesh: m, mat: mat, life: 1.5, maxLife: 1.5, vx: 0, vy: 0, vz: 0, grow: 1.5 });
+ }
+ function spawnSplash(wx, wy, wz, count) {
+ for (var i = 0; i < count; i++) {
+ if (fxParticles.length > 165) return;
+ var mat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.85 });
+ var m = new THREE.Mesh(dropGeo, mat); m.position.set(wx, wy, wz); worldGroup.add(m);
+ fxParticles.push({ type: 'drop', mesh: m, mat: mat, life: 0.5 + Math.random() * 0.25, maxLife: 0.7, vx: (Math.random() - 0.5) * 4.0, vy: 2.9 + Math.random() * 2.4, vz: (Math.random() - 0.5) * 4.0 });
+ }
+ }
+ function spawnSmoke(wx, wy, wz) {
+ if (fxParticles.length > 165) return;
+ var mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 1.0, transparent: true, opacity: 0.42 });
+ var m = new THREE.Mesh(smokeGeo, mat); m.position.set(wx, wy, wz); m.scale.setScalar(0.6);
+ worldGroup.add(m); fxParticles.push({ type: 'smoke', mesh: m, mat: mat, life: 2.2, maxLife: 2.2, vx: 0.9 + Math.random() * 0.6, vy: 2.1, vz: (Math.random() - 0.5) * 0.7, grow: 0.9 });
+ }
+
+ // --- ULMER SCHACHTEL ---
+ function makeUlmerHullStripeTexture() {
+ var c = document.createElement('canvas'); c.width = 256; c.height = 64;
+ var g = c.getContext('2d'); g.fillStyle = '#f2f0ea'; g.fillRect(0, 0, 256, 64);
+ for (var x = -64; x < 320; x += 36) {
+ g.fillStyle = '#141923';
+ g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 18, 0); g.lineTo(x - 10, 64); g.lineTo(x - 28, 64); g.closePath(); g.fill();
+ }
+ g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 1.2;
+ for (var y = 16; y < 56; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+ g.fillStyle = '#1e293b'; g.fillRect(0, 0, 256, 6); g.fillRect(0, 56, 256, 8);
+ var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; return tex;
+ }
+
+ function makeWoodCabinTexture(accentColor) {
+ var c = document.createElement('canvas'); c.width = 128; c.height = 64;
+ var g = c.getContext('2d'); g.fillStyle = '#c89b63'; g.fillRect(0, 0, 128, 64);
+ g.strokeStyle = 'rgba(92, 58, 28, 0.45)'; g.lineWidth = 1.5;
+ for (var y = 10; y < 64; y += 11) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); }
+ g.fillStyle = '#8b5e34'; g.fillRect(0, 0, 6, 64); g.fillRect(61, 0, 6, 64); g.fillRect(122, 0, 6, 64);
+ g.fillStyle = '#2d3748'; g.fillRect(24, 17, 18, 18); g.fillRect(86, 17, 18, 18);
+ g.strokeStyle = '#6f4724'; g.lineWidth = 2.5; g.strokeRect(24, 17, 18, 18); g.strokeRect(86, 17, 18, 18);
+ g.fillStyle = accentColor; g.fillRect(0, 54, 128, 10);
+ var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; return tex;
+ }
+
+ function build3DUlmerSchachtel(racer, isPlayer) {
+ var group = new THREE.Group(), hullGroup = new THREE.Group(); group.add(hullGroup);
+ var wakeRing = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 4.9), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.28 }));
+ wakeRing.rotation.x = -Math.PI / 2; wakeRing.position.y = 0.09; group.add(wakeRing);
+
+ var flagMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(racer.color), roughness: 0.7, side: THREE.DoubleSide });
+ var useGlb = customBoatModel && (isPlayer || customBoatCfg.applyNpc);
+ var frontOarL = null, frontOarR = null, rearOarL = null, rearOarR = null, flag = null;
+
+ if (useGlb) {
+ var clone = customBoatModel.clone(true);
+ clone.scale.setScalar(customBoatCfg.scale);
+ clone.rotation.y = (customBoatCfg.rotDeg * Math.PI) / 180;
+ clone.position.y = customBoatCfg.yOff;
+ hullGroup.add(clone);
+ var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 6), MAT.woodDark); pole.position.set(-4.2, 2.8, 0); hullGroup.add(pole);
+ flag = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.0), flagMat); flag.position.set(-5.15, 4.1, 0); hullGroup.add(flag);
+ if (isPlayer) { var lp = new THREE.PointLight(0xffae42, 0.0, 22); lp.position.set(2.5, 3.2, 0); hullGroup.add(lp); cabinLanterns.push(lp); }
+ } else {
+ var hullStripeMat = new THREE.MeshStandardMaterial({ map: makeUlmerHullStripeTexture(), roughness: 0.76, metalness: 0.04 });
+ var cabinSideMat = new THREE.MeshStandardMaterial({ map: makeWoodCabinTexture(racer.color), roughness: 0.84, metalness: 0.02 });
+ var roofMat = new THREE.MeshStandardMaterial({ color: 0x764521, roughness: 0.88, metalness: 0.02 });
+ var hullMats = [MAT.woodDark, MAT.woodDark, MAT.woodDeck, MAT.woodDark, hullStripeMat, hullStripeMat];
+
+ var mainHull = new THREE.Mesh(new THREE.BoxGeometry(8.4, 1.12, 3.35), hullMats); mainHull.position.set(0, 0.56, 0); hullGroup.add(mainHull);
+ var bow = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.92, 2.85), hullMats); bow.position.set(4.9, 0.88, 0); bow.rotation.z = 0.24; hullGroup.add(bow);
+ var stern = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.92, 2.85), hullMats); stern.position.set(-4.85, 0.86, 0); stern.rotation.z = -0.22; hullGroup.add(stern);
+
+ [-1.7, 1.7].forEach(function (z) {
+ var rail = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.22, 0.18), MAT.woodDark); rail.position.set(0, 1.18, z); hullGroup.add(rail);
+ });
+ var cabin = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.9, 2.85), [MAT.woodLight, MAT.woodLight, MAT.woodLight, MAT.woodDark, cabinSideMat, cabinSideMat]);
+ cabin.position.set(-0.2, 2.06, 0); hullGroup.add(cabin);
+
+ var gableShape = new THREE.Shape();
+ gableShape.moveTo(-1.42, 0); gableShape.lineTo(1.42, 0); gableShape.lineTo(0, 0.66); gableShape.closePath();
+ var gableMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(gableShape, { depth: 4.58, bevelEnabled: false }), MAT.woodLight);
+ gableMesh.rotation.y = Math.PI / 2; gableMesh.position.set(-2.49, 3.0, 0); hullGroup.add(gableMesh);
+
+ var roofL = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 1.92), roofMat); roofL.position.set(-0.2, 3.34, -0.82); roofL.rotation.x = -0.43; hullGroup.add(roofL);
+ var roofR = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 1.92), roofMat); roofR.position.set(-0.2, 3.34, 0.82); roofR.rotation.x = 0.43; hullGroup.add(roofR);
+ var ridge = new THREE.Mesh(new THREE.BoxGeometry(5.15, 0.18, 0.22), MAT.woodDark); ridge.position.set(-0.2, 3.70, 0); hullGroup.add(ridge);
+
+ var lantern = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd27d }));
+ lantern.position.set(2.25, 2.7, 0); hullGroup.add(lantern);
+ if (isPlayer) { var lp2 = new THREE.PointLight(0xffae42, 0.0, 22); lp2.position.set(2.6, 2.9, 0); hullGroup.add(lp2); cabinLanterns.push(lp2); }
+
+ var shirtM = new THREE.MeshStandardMaterial({ color: 0xded6c3, roughness: 0.9 });
+ var hatM = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, roughness: 0.9 });
+ [3.85, -3.9].forEach(function (rxPos) {
+ var fg = new THREE.Group(); fg.position.set(rxPos, 1.15, 0);
+ var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.95, 6), shirtM); torso.position.y = 0.48; fg.add(torso);
+ var head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.8 })); head.position.y = 1.15; fg.add(head);
+ var hat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.38, 0.16, 8), hatM); hat.position.y = 1.36; fg.add(hat);
+ hullGroup.add(fg);
+ });
+
+ var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.88, 10), MAT.woodDark); barrel.position.set(2.65, 1.5, -0.75); hullGroup.add(barrel);
+ var crate = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.76, 0.92), MAT.woodLight); crate.position.set(2.7, 1.44, 0.72); hullGroup.add(crate);
+
+ var pole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.0, 6), MAT.woodDark); pole2.position.set(-3.1, 2.64, 0); hullGroup.add(pole2);
+ flag = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 0.95), flagMat); flag.position.set(-4.0, 3.69, 0); hullGroup.add(flag);
+
+ function makeLongSweep(px, py, pz, dirX, sideSign) {
+ var pivot = new THREE.Group(); pivot.position.set(px, py, pz);
+ var sweepArm = new THREE.Group(); sweepArm.rotation.z = dirX > 0 ? -0.22 : 0.22; sweepArm.rotation.y = dirX > 0 ? -sideSign * 0.20 : sideSign * 0.20;
+ var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 5.4, 6), MAT.woodDark); shaft.rotation.z = Math.PI / 2; shaft.position.x = dirX * 1.95; sweepArm.add(shaft);
+ var blade = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.12, 0.56), MAT.woodLight); blade.position.set(dirX * 4.55, 0, 0); sweepArm.add(blade);
+ pivot.add(sweepArm); hullGroup.add(pivot); return pivot;
+ }
+ frontOarL = makeLongSweep(5.3, 1.42, -0.82, 1, -1); frontOarR = makeLongSweep(5.3, 1.42, 0.82, 1, 1);
+ rearOarL = makeLongSweep(-5.3, 1.40, -0.82, -1, -1); rearOarR = makeLongSweep(-5.3, 1.40, 0.82, -1, 1);
+ }
+
+ setShadows(hullGroup, true, true);
+ var avTex = new THREE.CanvasTexture(racer.avatar); avTex.encoding = THREE.sRGBEncoding;
+ var headSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: avTex, transparent: true }));
+ headSprite.position.set(-0.2, 6.2, 0); headSprite.scale.set(3.4, 3.4, 1); hullGroup.add(headSprite);
+
+ if (isPlayer) {
+ var arrow = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.3, 4), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
+ arrow.rotation.x = Math.PI; arrow.position.set(-0.2, 8.5, 0); hullGroup.add(arrow);
+ }
+ return { group: group, hullGroup: hullGroup, frontOarL: frontOarL, frontOarR: frontOarR, rearOarL: rearOarL, rearOarR: rearOarR, flag: flag, wakeRing: wakeRing };
+ }
+
+ function findNearestWp(x, y) {
+ var bestI = 0, bestD = 1e9;
+ for (var i = 0; i < waypoints.length; i++) {
+ var d = Math.hypot(waypoints[i].x - x, waypoints[i].y - y);
+ if (d < bestD) { bestD = d; bestI = i; }
+ }
+ return bestI;
+ }
+
+ function build3DWorld() {
+ while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
+ startLights = []; waterMillWheels = []; campfireFlames = []; cabinLanterns = [];
+ mistPlanes = []; villageChimneys = []; fxParticles = []; landmarkZones = []; riverHazards = [];
+
+ applyEnvironmentMap();
+ build3DTerrainMesh();
+ buildShaderRiverMesh();
+ build3DClouds();
+ buildRiverHazards();
+
+ function makeRiverGate(wpIdx, dirIdx, titleText, isStart) {
+ var p0 = waypoints[wpIdx], p1 = waypoints[dirIdx], ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+ var arch = new THREE.Group(); arch.position.set(to3DX(p0.x), 0, to3DZ(p0.y)); arch.rotation.y = -ang;
+ var pL = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 15.5, 8), MAT.woodDark); pL.position.set(0, 7.2, -16); arch.add(pL);
+ var pR = pL.clone(); pR.position.z = 16; arch.add(pR);
+
+ var bCanvas = document.createElement('canvas'); bCanvas.width = 256; bCanvas.height = 64;
+ var bg = bCanvas.getContext('2d');
+ bg.fillStyle = isStart ? '#1e293b' : '#78350f'; bg.fillRect(0, 0, 256, 64);
+ bg.strokeStyle = '#fde68a'; bg.lineWidth = 4; bg.strokeRect(4, 4, 248, 56);
+ bg.fillStyle = '#fef3c7'; bg.font = 'bold 23px Georgia, serif'; bg.textAlign = 'center'; bg.textBaseline = 'middle';
+ bg.fillText(titleText, 128, 33);
+
+ var bTex = new THREE.CanvasTexture(bCanvas); bTex.encoding = THREE.sRGBEncoding;
+ var banner = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.6, 33.5), new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.7 }));
+ banner.position.set(0, 14.2, 0); arch.add(banner);
+ if (isStart) {
+ [-4.5, 0, 4.5].forEach(function (zPos) {
+ var lm = new THREE.MeshBasicMaterial({ color: 0x334155 });
+ var bulb = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 10), lm);
+ bulb.position.set(-1.0, 11.4, zPos); arch.add(bulb); startLights.push(lm);
+ });
+ }
+ setShadows(arch, true, true); worldGroup.add(arch);
+ }
+ makeRiverGate(0, 1, isDanubeMap ? 'ULM • 18. SZ.' : 'RAJT', true);
+ makeRiverGate(waypoints.length - 1, waypoints.length - 2, isDanubeMap ? 'BAJA • MOHÁCS' : 'CÉL', false);
+
+ if (isDanubeMap) {
+ DANUBE_STATIONS.forEach(function (st) {
+ if (!st.landmark) return;
+ var wpI = findNearestWp(st.x, st.y);
+ var p = waypoints[wpI], pn = waypoints[Math.min(waypoints.length - 1, wpI + 1)];
+ var ang = Math.atan2(pn.y - p.y, pn.x - p.x), nx = -Math.sin(ang), ny = Math.cos(ang);
+ var posInfo = { bx: p.x, by: p.y };
+
+ if (st.landmark === 'ulm') {
+ var ulmWp = waypoints[Math.min(waypoints.length - 1, wpI + 1)];
+ posInfo = buildUlm18c(ulmWp.x - nx * 84, ulmWp.y - ny * 84, ang);
+ } else if (st.landmark === 'weltenburg') posInfo = buildWeltenburgGorge(wpI);
+ else if (st.landmark === 'regensburg') posInfo = buildRegensburgScene(wpI);
+ else if (st.landmark === 'passau') posInfo = buildPassauScene(wpI);
+ else if (st.landmark === 'schlogen') posInfo = buildSchlogenLoop(wpI);
+ else if (st.landmark === 'strudengau') posInfo = buildStrudengauGorge(wpI);
+ else if (st.landmark === 'wachau') posInfo = buildWachauScene(wpI);
+ else if (st.landmark === 'vienna') posInfo = buildVienna18c(wpI);
+ else if (st.landmark === 'deveny_pozsony') posInfo = buildDevenyPozsony(wpI);
+ else if (st.landmark === 'szigetkoz') posInfo = buildSzigetkozScene(wpI);
+ else if (st.landmark === 'komarom') posInfo = buildKomaromFort(wpI);
+ else if (st.landmark === 'esztergom') posInfo = buildEsztergom18c(wpI);
+ else if (st.landmark === 'visegrad') posInfo = buildVisegradVac(wpI);
+ else if (st.landmark === 'budapest') posInfo = buildBudaPest18c(wpI);
+ else if (st.landmark === 'dunafoldvar') posInfo = buildDunafoldvarLoess(wpI);
+ else if (st.landmark === 'mohacs') posInfo = buildMohacsGemencScene(wpI);
+
+ landmarkZones.push({ x: p.x, y: p.y, bx: posInfo.bx, by: posInfo.by, r: 108, toast: st.toast, shown: false });
+ });
+ }
+ buildInstancedNature();
+ buildSeagulls();
+ buildJumpingFish();
+ }
+
+ // --- DINAMIKUS NAPSZAKVÁLTÁS ---
+ var cTopMorn = new THREE.Color(0x3b7ab8), cTopNoon = new THREE.Color(0x1e6bb8), cTopEve = new THREE.Color(0x283a66);
+ var cHorMorn = new THREE.Color(0xd5e9f5), cHorNoon = new THREE.Color(0xc2e2f5), cHorEve = new THREE.Color(0xf6a96c);
+ var cSunMorn = new THREE.Color(0xfff1d6), cSunNoon = new THREE.Color(0xfffbe8), cSunEve = new THREE.Color(0xff944d);
+ var tmpTop = new THREE.Color(), tmpHor = new THREE.Color(), tmpSun = new THREE.Color();
+
+ function updateAtmosphere(progRaw, px, pz) {
+ var prog = timeMode === 0 ? progRaw : (timeMode === 1 ? 0.05 : (timeMode === 2 ? 0.5 : 0.96));
+ if (prog < 0.5) {
+ var t = prog / 0.5;
+ tmpTop.lerpColors(cTopMorn, cTopNoon, t); tmpHor.lerpColors(cHorMorn, cHorNoon, t); tmpSun.lerpColors(cSunMorn, cSunNoon, t);
+ } else {
+ var t2 = (prog - 0.5) / 0.5;
+ tmpTop.lerpColors(cTopNoon, cTopEve, t2); tmpHor.lerpColors(cHorNoon, cHorEve, t2); tmpSun.lerpColors(cSunNoon, cSunEve, t2);
+ }
+ var elev = prog < 0.5 ? (0.45 + prog * 0.7) : (0.8 - (prog - 0.5) * 1.15);
+ var azim = 0.7 - prog * 1.8;
+ var sunDir = new THREE.Vector3(Math.cos(azim), Math.max(0.18, elev), Math.sin(azim)).normalize();
+
+ if (skyUniforms) { skyUniforms.uTopColor.value.copy(tmpTop); skyUniforms.uHorizonColor.value.copy(tmpHor); skyUniforms.uSunDir.value.copy(sunDir); skyUniforms.uSunColor.value.copy(tmpSun); }
+ if (waterUniforms) {
+ waterUniforms.uSunDir.value.copy(sunDir); waterUniforms.uSunColor.value.copy(tmpSun);
+ waterUniforms.uSkyColor.value.copy(tmpHor); waterUniforms.uFogColor.value.copy(tmpHor);
+ var fogD = customHdrRawTex ? 0.0014 : (prog < 0.2 ? 0.0023 : (prog > 0.78 ? 0.0022 : 0.0018));
+ waterUniforms.uFogDensity.value = fogD; scene.fog.color.copy(tmpHor); scene.fog.density = fogD;
+ }
+ sunLight.color.copy(tmpSun); sunLight.intensity = prog > 0.75 ? 1.55 : 1.38;
+ sunLight.position.set(px + sunDir.x * 130, sunDir.y * 130 + 25, pz + sunDir.z * 130);
+ sunLight.target.position.set(px, 0, pz);
+ hemiLight.color.copy(tmpHor);
+
+ var lanternInt = smoothstep(0.68, 0.92, prog) * 1.8;
+ for (var l = 0; l < cabinLanterns.length; l++) cabinLanterns[l].intensity = lanternInt;
+ skyDome.position.set(camera.position.x, 0, camera.position.z);
+ }
+
+ // --- VEZÉRLÉS ---
+ var keys = {}, inp = { L: false, R: false, G: false, B: false, BST: false };
+ function bindBtn(id, k) {
+ var el = document.getElementById(id);
+ function dn(e) { e.preventDefault(); initAudio(); inp[k] = true; el.classList.add('act'); }
+ function up(e) { e.preventDefault(); inp[k] = false; el.classList.remove('act'); }
+ el.addEventListener('touchstart', dn, { passive: false }); el.addEventListener('touchend', up, { passive: false }); el.addEventListener('touchcancel', up, { passive: false });
+ el.addEventListener('mousedown', dn); el.addEventListener('mouseup', up); el.addEventListener('mouseleave', up);
+ }
+ bindBtn('tL', 'L'); bindBtn('tR', 'R'); bindBtn('tGas', 'G'); bindBtn('tBrk', 'B'); bindBtn('tBoost', 'BST');
+
+ window.addEventListener('keydown', function (e) {
+ var k = e.key.toLowerCase();
+ if (['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k) !== -1) e.preventDefault();
+ if (!keys[k] && k === 'c' && raceRunning) switchCamera();
+ keys[k] = true;
+ });
+ window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+
+ function switchCamera() { camMode = (camMode + 1) % 3; document.getElementById('btnCamMode').textContent = camNames[camMode]; }
+ document.getElementById('btnCamMode').onclick = switchCamera;
+ document.getElementById('btnTimeMode').onclick = function () { timeMode = (timeMode + 1) % 4; this.textContent = timeNames[timeMode]; };
+ document.getElementById('btnQuality').onclick = function () {
+ highQuality = !highQuality; this.textContent = highQuality ? '✨ HD' : '⚡ Gyors'; this.classList.toggle('on', highQuality);
+ if (renderer) {
+ renderer.shadowMap.enabled = highQuality;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 1.75 : 1.0));
+ renderer.setSize(window.innerWidth, window.innerHeight);
+ }
+ };
+ document.getElementById('btnSnd').onclick = function () { sndOn = !sndOn; this.classList.toggle('on', sndOn); if (waterGain && actx) waterGain.gain.value = 0; };
+ document.getElementById('btnMenu').onclick = backToSetup;
+ document.getElementById('btnBackSetup').onclick = backToSetup;
+ document.getElementById('btnAgain').onclick = function () { document.getElementById('finishModal').style.display = 'none'; startRace(); };
+
+ function backToSetup() {
+ clearInterval(cdInterval); raceRunning = false; racing = false;
+ if (waterGain && actx) waterGain.gain.value = 0;
+ document.getElementById('finishModal').style.display = 'none'; document.getElementById('countdown').style.display = 'none';
+ document.getElementById('raceScreen').style.display = 'none'; document.getElementById('setupScreen').style.display = 'flex';
+ drawPreview();
+ }
+
+ document.getElementById('btnStart').onclick = function () {
+ initAudio(); if (!initThreeOnce()) return;
+ if (waypoints.length < 4) buildDefaultDanubePath();
+ document.getElementById('setupScreen').style.display = 'none'; document.getElementById('raceScreen').style.display = 'block';
+ renderer.setSize(window.innerWidth, window.innerHeight); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+ startRace();
+ };
+
+ // =========================================================
+ // INTELLIGENS KAMERA TEREP-ÜTKÖZÉS ELLENI SEGÉDFÜGGVÉNY
+ // =========================================================
+ function sampleTerrain3D(x3, z3) {
+ var wx = x3 / SCALE_3D + WORLD_W / 2;
+ var wy = z3 / SCALE_3D + WORLD_H / 2;
+ if (wx < 0 || wx > WORLD_W || wy < 0 || wy > WORLD_H) return 0;
+ return getTerrainHeight(wx, wy);
+ }
+
+ function getSafeCameraHeight(camX, camZ, boatX, boatZ, baseY) {
+ // 1. Magasság ellenőrzése közvetlenül a kamera alatt + 4 oldalsó ponton (4.5 egység sugárban), hogy a közeli vágósík se csípjen bele a partba
+ var maxG = sampleTerrain3D(camX, camZ);
+ var r = 4.8;
+ maxG = Math.max(maxG,
+ sampleTerrain3D(camX + r, camZ), sampleTerrain3D(camX - r, camZ),
+ sampleTerrain3D(camX, camZ + r), sampleTerrain3D(camX, camZ - r)
+ );
+ var neededY = Math.max(baseY, maxG + 6.8);
+
+ // 2. Látóvonal ellenőrzése a hajó és a kamera között (ha hegygerinc esne közéjük, megemeljük a kamerát)
+ var boatEyeY = 3.2;
+ var samples = [0.35, 0.6, 0.8];
+ for (var i = 0; i < samples.length; i++) {
+ var t = samples[i];
+ var mx = boatX + (camX - boatX) * t;
+ var mz = boatZ + (camZ - boatZ) * t;
+ var mh = sampleTerrain3D(mx, mz) + 4.2;
+ // Lineáris látóvonal: boatEyeY + (neededY - boatEyeY) * t >= mh
+ var reqCamY = boatEyeY + (mh - boatEyeY) / t;
+ if (reqCamY > neededY) neededY = reqCamY;
+ }
+ return Math.min(neededY, 64);
+ }
+
+ // --- FUTAM INDÍTÁSA ---
+ var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+
+ function startRace() {
+ clearInterval(cdInterval); build3DWorld();
+ boats = []; finishShown = false; racing = false; raceRunning = true; hazardToastCd = 0;
+
+ var lineup = [racers[selectedRacerIdx]];
+ for (var i = 0; i < racers.length && lineup.length < 5; i++) if (i !== selectedRacerIdx) lineup.push(racers[i]);
+
+ var p0 = waypoints[0], p1 = waypoints[1], startAng = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+ var fx = Math.cos(startAng), fy = Math.sin(startAng), rx = -fy, ry = fx;
+ var npcSpeedMult = npcDiff === 1 ? 0.62 : (npcDiff === 0 ? 0.74 : 0.85);
+ var laneOffsets = [0, -18, 18, -10, 12];
+
+ for (var j = 0; j < 5; j++) {
+ var row = Math.floor(j / 2), side = (j % 2 === 0 ? -1 : 1) * (j === 4 ? 0 : 17), back = 18 + row * 36;
+ var meshObj = build3DUlmerSchachtel(lineup[j], j === 0); worldGroup.add(meshObj.group);
+
+ var bx = Math.max(30, Math.min(WORLD_W - 30, p0.x - fx * back + rx * side));
+ var by = Math.max(30, Math.min(WORLD_H - 30, p0.y - fy * back + ry * side));
+ meshObj.group.position.set(to3DX(bx), 0, to3DZ(by)); meshObj.group.rotation.y = -startAng;
+
+ var playerMax = 45, npcMax = playerMax * (npcSpeedMult + (j - 1) * 0.025 + Math.random() * 0.04);
+ boats.push({
+ isPlayer: j === 0, racer: lineup[j], mesh: meshObj,
+ x: bx, y: by, vx: 0, vy: 0, ang: startAng, steer: 0, spd: 0,
+ boost: 100, boosting: false, oarPhase: Math.random() * 6, prevOarSign: 1,
+ wakeTimer: 0, wavePhase: Math.random() * 6,
+ wanderPhase: Math.random() * 10, wanderSpeed: 0.45 + Math.random() * 0.35, wanderAmp: 15 + Math.random() * 11,
+ maxSpd: j === 0 ? playerMax : npcMax, turnRate: j === 0 ? 1.9 : (1.15 + Math.random() * 0.2),
+ laneOffset: laneOffsets[j], nextWp: 1, finished: false, finishTime: 0
+ });
+ }
+
+ var pb = boats[0], initPx = to3DX(pb.x), initPz = to3DZ(pb.y);
+ var initCx = initPx - Math.cos(pb.ang) * 29, initCz = initPz - Math.sin(pb.ang) * 29;
+ camPos.set(initCx, getSafeCameraHeight(initCx, initCz, initPx, initPz, 14.2), initCz);
+ camLook.set(initPx + Math.cos(pb.ang) * 18, 3.2, initPz + Math.sin(pb.ang) * 18);
+
+ var cdEl = document.getElementById('countdown');
+ cdEl.style.display = 'block'; cdEl.style.color = '#fde68a';
+ var cd = 3; cdEl.textContent = '3';
+ if (startLights[0]) startLights[0].color.setHex(0xef4444);
+ bell(520, 0.35);
+
+ cdInterval = setInterval(function () {
+ if (!raceRunning) { clearInterval(cdInterval); return; }
+ cd--;
+ if (cd === 2) { cdEl.textContent = '2'; if (startLights[1]) startLights[1].color.setHex(0xef4444); bell(520, 0.35); }
+ else if (cd === 1) { cdEl.textContent = '1'; if (startLights[2]) startLights[2].color.setHex(0xef4444); bell(520, 0.35); }
+ else if (cd === 0) {
+ cdEl.textContent = 'RAJT!'; cdEl.style.color = '#4ade80';
+ startLights.forEach(function (lm) { lm.color.setHex(0x22c55e); });
+ bell(780, 0.65); racing = true; raceStartTime = performance.now();
+ showToast('⛵ Indulás Ulmból! Irány Dél-Magyarország!');
+ } else { cdEl.style.display = 'none'; clearInterval(cdInterval); }
+ }, 900);
+
+ if (!rafId) { lastTime = performance.now(); rafId = requestAnimationFrame(loop); }
+ }
+
+ // --- FIZIKA & ANIMÁCIÓ ---
+ var simTime = 0;
+ function updateRace(dt) {
+ simTime += dt;
+ var N = waypoints.length, pb = boats[0];
+ if (hazardToastCd > 0) hazardToastCd -= dt;
+ if (waterUniforms) waterUniforms.uTime.value = simTime;
+
+ for (var mw = 0; mw < waterMillWheels.length; mw++) waterMillWheels[mw].rotation.z -= dt * 1.4;
+ for (var cf = 0; cf < campfireFlames.length; cf++) {
+ var sc = 0.88 + Math.sin(simTime * 11 + cf) * 0.16;
+ campfireFlames[cf].scale.set(sc, 0.9 + Math.cos(simTime * 14) * 0.2, sc);
+ }
+
+ var limX = WORLD_W * SCALE_3D * 0.72;
+ for (var ci = 0; ci < clouds.length; ci++) {
+ clouds[ci].obj.position.x += clouds[ci].speed * dt;
+ if (clouds[ci].obj.position.x > limX) clouds[ci].obj.position.x = -limX;
+ }
+ for (var mi = 0; mi < mistPlanes.length; mi++) mistPlanes[mi].obj.position.x = mistPlanes[mi].baseX + Math.sin(simTime * 0.45 + mistPlanes[mi].phase) * 5;
+
+ for (var si = 0; si < seagulls.length; si++) {
+ var sg = seagulls[si]; sg.angle += sg.speed * dt; sg.flapPhase += dt * 8.5;
+ sg.obj.position.set(sg.cx + Math.cos(sg.angle) * sg.radius, sg.alt + Math.sin(sg.flapPhase * 0.5) * 0.6, sg.cz + Math.sin(sg.angle) * sg.radius);
+ sg.obj.rotation.y = -sg.angle - Math.PI / 2; sg.obj.rotation.x = 0.18;
+ var flap = Math.sin(sg.flapPhase) * 0.55; sg.wingL.rotation.x = flap; sg.wingR.rotation.x = -flap;
+ }
+
+ for (var fi = 0; fi < jumpingFish.length; fi++) {
+ var jf = jumpingFish[fi];
+ if (!jf.jumping) {
+ jf.timer -= dt;
+ if (jf.timer <= 0) {
+ jf.jumping = true; jf.jumpT = 0; jf.ang = Math.random() * Math.PI * 2;
+ jf.x = jf.baseX + (Math.random() - 0.5) * 10; jf.z = jf.baseZ + (Math.random() - 0.5) * 10;
+ jf.obj.visible = true; spawnSplash(jf.x, 0.3, jf.z, 3);
+ }
+ } else {
+ jf.jumpT += dt * 1.1;
+ if (jf.jumpT >= 1) {
+ jf.jumping = false; jf.obj.visible = false; jf.timer = 2.5 + Math.random() * 5.0;
+ spawnSplash(jf.obj.position.x, 0.3, jf.obj.position.z, 3);
+ } else {
+ var arc = Math.sin(jf.jumpT * Math.PI), fwdMove = (jf.jumpT - 0.5) * 7.5;
+ jf.obj.position.set(jf.x + Math.cos(jf.ang) * fwdMove, 0.1 + arc * 3.8, jf.z + Math.sin(jf.ang) * fwdMove);
+ jf.obj.rotation.y = -jf.ang; jf.obj.rotation.z = (0.5 - jf.jumpT) * 1.6;
+ }
+ }
+ }
+
+ for (var vi = 0; vi < villageChimneys.length; vi++) {
+ var vc = villageChimneys[vi]; vc.timer -= dt;
+ if (vc.timer <= 0) {
+ vc.timer = 0.8 + Math.random() * 0.5;
+ if (Math.hypot(vc.x - to3DX(pb.x), vc.z - to3DZ(pb.y)) < 175) spawnSmoke(vc.x, vc.y, vc.z);
+ }
+ }
+
+ for (var hi = 0; hi < riverHazards.length; hi++) {
+ var hz = riverHazards[hi];
+ if (hz.type === 'whirlpool') {
+ hz.disc.rotation.z += dt * 2.4 * hz.spinDir; hz.ring.rotation.z -= dt * 3.2 * hz.spinDir;
+ var ps = 0.9 + Math.sin(simTime * 3.5 + hi) * 0.14; hz.ring.scale.set(ps, ps, 1);
+ }
+ if (racing) {
+ for (var bi = 0; bi < boats.length; bi++) {
+ var bt = boats[bi]; if (bt.finished) continue;
+ var hdx = bt.x - hz.x, hdy = bt.y - hz.y, hd = Math.hypot(hdx, hdy);
+ if (hd < hz.radius && hd > 0.1) {
+ var strength = 1 - (hd / hz.radius);
+ if (hz.type === 'whirlpool') {
+ bt.vx += (-hdx / hd) * 18 * strength * dt * 2.2; bt.vy += (-hdy / hd) * 18 * strength * dt * 2.2;
+ bt.vx *= (1 - 0.9 * strength * dt); bt.vy *= (1 - 0.9 * strength * dt);
+ bt.ang += hz.spinDir * (1.25 * strength) * dt;
+ if (bt.isPlayer && hazardToastCd <= 0) { hazardToastCd = 5.5; hazardSound(true); showToast('🌀 Örvénybe kerültél! Kormányozz ki és nyomd a HAJRÁ-t!'); }
+ } else {
+ bt.vx *= Math.exp(-3.8 * dt); bt.vy *= Math.exp(-3.8 * dt);
+ bt.x += (hdx / hd) * (hz.radius - hd) * 0.18; bt.y += (hdy / hd) * (hz.radius - hd) * 0.18;
+ if (bt.isPlayer && hazardToastCd <= 0) { hazardToastCd = 5.0; hazardSound(false); showToast('🏖️ Homokpadra futottál! Kormányozz a mélyebb vízbe!'); }
+ }
+ }
+ }
+ }
+ }
+
+ if (racing) {
+ for (var lz = 0; lz < landmarkZones.length; lz++) {
+ var z = landmarkZones[lz];
+ if (!z.shown && z.toast && Math.hypot(pb.x - z.x, pb.y - z.y) < 92) { z.shown = true; showToast(z.toast); bell(660, 0.25); }
+ }
+ }
+
+ for (var i = 0; i < boats.length; i++) {
+ var b = boats[i];
+ var up = false, dn = false, lt = false, rt = false, bst = false;
+ if (racing) {
+ if (b.isPlayer && !b.finished) {
+ up = keys.w || keys.arrowup || inp.G; dn = keys.s || keys.arrowdown || inp.B;
+ lt = keys.a || keys.arrowleft || inp.L; rt = keys.d || keys.arrowright || inp.R;
+ bst = (keys[' '] || keys.shift || inp.BST) && b.boost > 8;
+ } else if (!b.finished) {
+ var wp = waypoints[b.nextWp], wpPrev = waypoints[Math.max(0, b.nextWp - 1)];
+ var segAng2 = Math.atan2(wp.y - wpPrev.y, wp.x - wpPrev.x);
+ var wobble = Math.sin(simTime * b.wanderSpeed + b.wanderPhase) * b.wanderAmp;
+ var tx = wp.x - Math.sin(segAng2) * (b.laneOffset + wobble);
+ var ty = wp.y + Math.cos(segAng2) * (b.laneOffset + wobble);
+ var targetAng = Math.atan2(ty - b.y, tx - b.x);
+ var diff = Math.atan2(Math.sin(targetAng - b.ang), Math.cos(targetAng - b.ang));
+ if (diff < -0.22) lt = true; else if (diff > 0.22) rt = true;
+ var tired = Math.sin(simTime * 0.65 + b.wanderPhase) < -0.75;
+ up = !tired && Math.abs(diff) < 1.15;
+ if (Math.abs(diff) > 1.35 && b.spd > 15) dn = true;
+ }
+ }
+
+ var steerResp = b.isPlayer ? 4.3 : 2.3;
+ if (lt && !rt) b.steer = Math.max(-1, b.steer - steerResp * dt);
+ else if (rt && !lt) b.steer = Math.min(1, b.steer + steerResp * dt);
+ else b.steer *= Math.pow(0.015, dt);
+
+ b.boosting = false;
+ if (bst && up) { b.boosting = true; b.boost = Math.max(0, b.boost - 26 * dt); }
+ else { b.boost = Math.min(100, b.boost + 11 * dt); }
+
+ var onShoal = distToRiverSeg(b.x, b.y) > 46;
+ var topSpd = b.maxSpd * (b.boosting ? 1.26 : 1) * (onShoal ? 0.45 : 1);
+ var fx = Math.cos(b.ang), fy = Math.sin(b.ang), rx = -fy, ry = fx;
+ var fwd = b.vx * fx + b.vy * fy, lat = b.vx * rx + b.vy * ry;
+
+ var curX = 0, curY = 0;
+ if (racing && !b.finished && !onShoal) {
+ var cWp = waypoints[b.nextWp], pWp = waypoints[Math.max(0, b.nextWp - 1)];
+ var cAng = Math.atan2(cWp.y - pWp.y, cWp.x - pWp.x);
+ curX = Math.cos(cAng) * 7.5; curY = Math.sin(cAng) * 7.5;
+ }
+
+ var acc = 0;
+ if (up && fwd < topSpd) acc = b.boosting ? 62 : 38;
+ if (dn) acc = fwd > 5 ? -56 : (fwd > -16 ? -22 : 0);
+
+ var drag = 0.85 * fwd + Math.sign(fwd) * 2.2;
+ if (Math.abs(fwd) < 1.2 && !up && !dn) fwd = 0; else fwd += (acc - drag) * dt;
+
+ var turnFactor = Math.max(0.42, Math.min(1, Math.abs(fwd) / 18));
+ b.ang += b.steer * b.turnRate * turnFactor * (fwd >= -1.5 ? 1 : -1) * dt;
+ lat *= Math.exp(-3.4 * dt);
+
+ var nfx = Math.cos(b.ang), nfy = Math.sin(b.ang), nrx = -nfy, nry = nfx;
+ b.vx = nfx * fwd + nrx * lat + curX * dt * 2.0;
+ b.vy = nfy * fwd + nry * lat + curY * dt * 2.0;
+ b.spd = fwd;
+
+ b.x = Math.max(24, Math.min(WORLD_W - 24, b.x + b.vx * dt));
+ b.y = Math.max(24, Math.min(WORLD_H - 24, b.y + b.vy * dt));
+
+ var b3x = to3DX(b.x), b3z = to3DZ(b.y);
+ b.mesh.group.position.set(b3x, 0, b3z);
+ b.mesh.group.rotation.y = -b.ang;
+
+ b.mesh.hullGroup.position.y = Math.sin(simTime * 2.1 + b.wavePhase) * 0.16;
+ b.mesh.hullGroup.rotation.x = -b.steer * 0.07 + Math.sin(simTime * 1.7 + b.wavePhase) * 0.025;
+ b.mesh.hullGroup.rotation.z = Math.cos(simTime * 1.9 + b.wavePhase) * 0.022 + (up ? 0.018 : 0);
+
+ if (up && racing) b.oarPhase += dt * (b.boosting ? 5.8 : 3.5);
+ else b.oarPhase += dt * 0.5;
+
+ if (b.mesh.frontOarL) {
+ var sweepY = Math.sin(b.oarPhase) * (up ? 0.28 : 0.05);
+ var dipZ = Math.cos(b.oarPhase) * (up ? 0.14 : 0.02);
+ var steerSwing = b.steer * 0.34;
+ b.mesh.frontOarL.rotation.y = sweepY - steerSwing * 0.6; b.mesh.frontOarL.rotation.z = dipZ;
+ b.mesh.frontOarR.rotation.y = -sweepY - steerSwing * 0.6; b.mesh.frontOarR.rotation.z = dipZ;
+ b.mesh.rearOarL.rotation.y = -sweepY + steerSwing; b.mesh.rearOarL.rotation.z = -dipZ;
+ b.mesh.rearOarR.rotation.y = sweepY + steerSwing; b.mesh.rearOarR.rotation.z = -dipZ;
+ }
+ if (b.mesh.flag) b.mesh.flag.rotation.y = Math.sin(simTime * 4.5 + b.wavePhase) * 0.24;
+
+ var curSign = Math.cos(b.oarPhase) >= 0 ? 1 : -1;
+ if (up && racing && curSign < 0 && b.prevOarSign > 0 && Math.hypot(b.x - pb.x, b.y - pb.y) < 280) {
+ var cnt = b.isPlayer ? 2 : 1;
+ spawnSplash(b3x + nfx * 9.0 - nrx * 1.7, 0.25, b3z + nfy * 9.0 - nry * 1.7, cnt);
+ spawnSplash(b3x + nfx * 9.0 + nrx * 1.7, 0.25, b3z + nfy * 9.0 + nry * 1.7, cnt);
+ spawnSplash(b3x - nfx * 9.0 - nrx * 1.7, 0.25, b3z - nfy * 9.0 - nry * 1.7, cnt);
+ spawnSplash(b3x - nfx * 9.0 + nrx * 1.7, 0.25, b3z - nfy * 9.0 + nry * 1.7, cnt);
+ }
+ b.prevOarSign = curSign;
+
+ b.wakeTimer -= dt;
+ if (Math.abs(fwd) > 8 && b.wakeTimer <= 0 && Math.hypot(b.x - pb.x, b.y - pb.y) < 320) {
+ b.wakeTimer = b.isPlayer ? 0.2 : 0.34;
+ var sternX = b3x - nfx * 5.6, sternZ = b3z - nfy * 5.6;
+ spawnWake(sternX - nrx * 1.5, sternZ - nry * 1.5, 0.85);
+ spawnWake(sternX + nrx * 1.5, sternZ + nry * 1.5, 0.85);
+ }
+
+ var ws = 0.94 + Math.min(0.24, Math.abs(fwd) / 80) + Math.sin(simTime * 3.5 + b.wavePhase) * 0.03;
+ b.mesh.wakeRing.scale.set(ws, ws, 1);
+
+ if (racing && !b.finished) {
+ var targetWp = waypoints[b.nextWp];
+ if (Math.hypot(b.x - targetWp.x, b.y - targetWp.y) < 76) {
+ if (b.nextWp < N - 1) b.nextWp++;
+ else {
+ b.finished = true; b.finishTime = (performance.now() - raceStartTime) / 1000;
+ if (b.isPlayer && !finishShown) {
+ finishShown = true; bell(660, 0.4); setTimeout(function () { bell(880, 0.8); }, 220);
+ showFinishModal();
+ }
+ }
+ }
+ }
+ }
+
+ for (var pi = fxParticles.length - 1; pi >= 0; pi--) {
+ var p = fxParticles[pi]; p.life -= dt;
+ if (p.life <= 0) { worldGroup.remove(p.mesh); p.mat.dispose(); fxParticles.splice(pi, 1); continue; }
+ var ratio = p.life / p.maxLife;
+ if (p.type === 'wake') { p.mesh.scale.x += p.grow * dt; p.mesh.scale.y += p.grow * dt; p.mat.opacity = ratio * 0.45; }
+ else if (p.type === 'drop') { p.vy -= 13 * dt; p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt; if (p.mesh.position.y < 0.05) p.life = 0; p.mat.opacity = ratio * 0.85; }
+ else if (p.type === 'smoke') { p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt; p.mesh.scale.addScalar(p.grow * dt); p.mat.opacity = ratio * 0.46; }
+ }
+
+ for (var a = 0; a < boats.length; a++) {
+ for (var c = a + 1; c < boats.length; c++) {
+ var ba = boats[a], bc = boats[c], dx = bc.x - ba.x, dy = bc.y - ba.y, d = Math.hypot(dx, dy);
+ if (d < 34 && d > 0.01) {
+ var nx = dx / d, ny = dy / d, ov = (34 - d) * 0.5;
+ ba.x -= nx * ov; ba.y -= ny * ov; bc.x += nx * ov; bc.y += ny * ov;
+ ba.vx -= nx * 7; ba.vy -= ny * 7; bc.vx += nx * 7; bc.vy += ny * 7;
+ }
+ }
+ }
+
+ // --- JAVÍTOTT 3D KAMERA (SOHA NEM MEGY BELE A PARTBA) ---
+ var px = to3DX(pb.x), pz = to3DZ(pb.y), cfx = Math.cos(pb.ang), cfz = Math.sin(pb.ang);
+ var desiredPos = new THREE.Vector3(), desiredLook = new THREE.Vector3();
+
+ if (camMode === 0) {
+ var camDist = 28.5;
+ var rawCx = px - cfx * camDist, rawCz = pz - cfz * camDist;
+ var rawGround = sampleTerrain3D(rawCx, rawCz);
+ // Ha éles kanyarban meredek part fölé fordulna, közelebb húzódik és finoman megemelkedik
+ if (rawGround > 4.5) {
+ camDist = Math.max(20.5, 28.5 - (rawGround - 4.5) * 0.75);
+ rawCx = px - cfx * camDist; rawCz = pz - cfz * camDist;
+ }
+ var safeY = getSafeCameraHeight(rawCx, rawCz, px, pz, 14.5);
+ desiredPos.set(rawCx, safeY, rawCz);
+ desiredLook.set(px + cfx * 16, 2.8, pz + cfz * 16);
+ } else if (camMode === 1) {
+ var hCx = px - cfx * 38, hCz = pz - cfz * 38;
+ desiredPos.set(hCx, getSafeCameraHeight(hCx, hCz, px, pz, 48), hCz);
+ desiredLook.set(px + cfx * 10, 0, pz + cfz * 10);
+ } else {
+ desiredPos.set(px + cfx * 2.8, 4.4, pz + cfz * 2.8);
+ desiredLook.set(px + cfx * 35, 2.5, pz + cfz * 35);
+ }
+
+ camPos.lerp(desiredPos, Math.min(1, dt * (camMode === 2 ? 12 : 6.0)));
+ if (camMode !== 2) {
+ // Utólagos kemény alsó korlát is, hogy gyors forduláskor se merülhessen a terep alá!
+ var hardMinY = getSafeCameraHeight(camPos.x, camPos.z, px, pz, 6.0);
+ if (camPos.y < hardMinY) camPos.y = hardMinY;
+ }
+ camLook.lerp(desiredLook, Math.min(1, dt * 8.5));
+ camera.position.copy(camPos); camera.lookAt(camLook);
+
+ var progFrac = pb.finished ? 1.0 : Math.min(1.0, pb.nextWp / (waypoints.length - 1));
+ updateAtmosphere(progFrac, px, pz);
+
+ if (waterGain && waterFilter && actx && sndOn && raceRunning) {
+ var sr = Math.min(1, Math.abs(pb.spd) / 50);
+ waterFilter.frequency.value = 250 + sr * 320;
+ waterGain.gain.value = racing ? (0.022 + sr * 0.04) : 0.014;
+ }
+
+ updateHUD();
+ drawMinimap();
+ }
+
+ function getSortedBoats() {
+ var list = boats.slice();
+ list.sort(function (a, b) {
+ if (a.finished && b.finished) return a.finishTime - b.finishTime;
+ if (a.finished) return -1; if (b.finished) return 1;
+ var pa = a.nextWp * 2000 - Math.hypot(a.x - waypoints[a.nextWp].x, a.y - waypoints[a.nextWp].y);
+ var pb = b.nextWp * 2000 - Math.hypot(b.x - waypoints[b.nextWp].x, b.y - waypoints[b.nextWp].y);
+ return pb - pa;
+ });
+ return list;
+ }
+
+ function updateHUD() {
+ var sorted = getSortedBoats(), myPos = 1, html = '';
+ for (var i = 0; i < sorted.length; i++) {
+ var b = sorted[i]; if (b.isPlayer) myPos = i + 1;
+ html += '<div class="rk-row' + (b.isPlayer ? ' rk-me' : '') + '"><span>' + (i + 1) + '.</span><span class="rk-dot" style="background:' + b.racer.color + '"></span><span>⛵ ' + b.racer.name + (b.isPlayer ? ' (TE)' : '') + '</span></div>';
+ }
+ var pb = boats[0];
+ var pct = pb.finished ? 100 : Math.min(100, Math.round((pb.nextWp / (waypoints.length - 1)) * 100));
+ var curWp = waypoints[Math.max(0, pb.nextWp - 1)];
+ document.getElementById('hudPos').textContent = myPos + './5';
+ document.getElementById('hudProg').textContent = pct + '%';
+ document.getElementById('hudRegion').textContent = curWp.region || 'Duna-völgy';
+ document.getElementById('hudCity').textContent = '📍 ' + (curWp.city || 'Duna');
+ document.getElementById('hudSpd').textContent = Math.round(Math.abs(pb.spd) * 0.24);
+ document.getElementById('boostFill').style.width = pb.boost + '%';
+ document.getElementById('hudRanks').innerHTML = html;
+ }
+
+ var mmCanvas = document.getElementById('minimap'), mmCtx = mmCanvas.getContext('2d');
+ function drawMinimap() {
+ var mw = mmCanvas.width, mh = mmCanvas.height;
+ mmCtx.clearRect(0, 0, mw, mh);
+ var sx = mw / WORLD_W, sy = mh / WORLD_H;
+
+ mmCtx.beginPath(); mmCtx.moveTo(waypoints[0].x * sx, waypoints[0].y * sy);
+ for (var i = 1; i < waypoints.length; i++) mmCtx.lineTo(waypoints[i].x * sx, waypoints[i].y * sy);
+ mmCtx.strokeStyle = '#38bdf8'; mmCtx.lineWidth = 3.8; mmCtx.stroke();
+
+ mmCtx.fillStyle = '#fde68a';
+ for (var k = 0; k < landmarkZones.length; k++) if (landmarkZones[k].toast) mmCtx.fillRect(landmarkZones[k].x * sx - 2, landmarkZones[k].y * sy - 2, 4, 4);
+
+ for (var h = 0; h < riverHazards.length; h++) {
+ var hz = riverHazards[h]; mmCtx.beginPath(); mmCtx.arc(hz.x * sx, hz.y * sy, 2.4, 0, Math.PI * 2);
+ if (hz.type === 'sandbar') { mmCtx.fillStyle = '#d9c28c'; mmCtx.fill(); }
+ else { mmCtx.strokeStyle = '#c084fc'; mmCtx.lineWidth = 1.4; mmCtx.stroke(); }
+ }
+ for (var j = boats.length - 1; j >= 0; j--) {
+ var b = boats[j]; mmCtx.beginPath(); mmCtx.arc(b.x * sx, b.y * sy, b.isPlayer ? 4.2 : 3, 0, Math.PI * 2);
+ mmCtx.fillStyle = b.isPlayer ? '#4ade80' : b.racer.color; mmCtx.fill();
+ }
+ }
+
+ function showFinishModal() {
+ var sorted = getSortedBoats(), myPlace = 1, html = '';
+ for (var i = 0; i < sorted.length; i++) {
+ var b = sorted[i]; if (b.isPlayer) myPlace = i + 1;
+ var tStr = b.finished ? (b.finishTime.toFixed(1) + ' mp') : 'a Dunán';
+ html += '<div class="pod-row' + (b.isPlayer ? ' me' : '') + '"><div class="pod-pos">' + (i + 1) + '.</div><img src="' + b.racer.url + '" style="border-color:' + b.racer.color + '"><div><b>⛵ ' + b.racer.name + '</b>' + (b.isPlayer ? ' (TE)' : ' (NPC)') + '</div><div class="pod-time">' + tStr + '</div></div>';
+ }
+ document.getElementById('finishTitle').textContent = myPlace === 1 ? '🏆 MEGÉRKEZTÉL MOHÁCSRA! (1. hely)' : ('⚓ KIKÖTÖTTÉL DÉL-MAGYARORSZÁGON! (' + myPlace + '. hely)');
+ document.getElementById('podiumList').innerHTML = html;
+ document.getElementById('finishModal').style.display = 'flex';
+ }
+
+ var lastTime = performance.now();
+ function loop(now) {
+ var dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+ if (raceRunning && renderer) { updateRace(dt); renderer.render(scene, camera); }
+ rafId = requestAnimationFrame(loop);
+ }
+
+ initDefaultRacers();
+ buildDanubeMapCanvas();
+ buildDefaultDanubePath();
+ drawPreview();
+ renderRacerGrid();
+ })();
+ </script>
+</body> <script>
+ if ('serviceWorker' in navigator) {
+   window.addEventListener('load', function () {
+     navigator.serviceWorker.register('./sw.js').catch(function () {});
+   });
+ }
+ </script>
+
+</html>

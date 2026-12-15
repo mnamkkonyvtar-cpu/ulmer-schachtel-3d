@@ -1,0 +1,34 @@
+{
+  "id": "./",
+  "name": "Ulmer Schachtel 3D – Ulmtól Mohácsig",
+  "short_name": "Ulmer 3D",
+  "description": "18. századi 3D dunai dereglye szimulátor és verseny Ulmtól Mohácsig, 15 történelmi állomással.",
+  "lang": "hu",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c1824",
+  "theme_color": "#0c1824",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
